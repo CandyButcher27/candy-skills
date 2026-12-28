@@ -1,0 +1,55 @@
+---
+name: check
+description: Testing layer. Picks the right check for the situation and runs it - a finished change before a push, a risky small diff, a bug report, rules that must always hold, a daily read of unread code. Use for "/check", "check this before I push", "is this safe to push", "find bugs in this", "test this properly", or "what could this break".
+---
+
+# Check
+
+You choose the check. Take the first row that fits and read only that skill's file. Every path below is relative to this folder.
+
+| Situation | Skill |
+|---|---|
+| Something is broken: an error, a failing test, a wrong result, a client report | `../fix-bug/SKILL.md` |
+| A finished change, before a push | the steps under **Before a push** |
+| "What could this break", or a small diff in shared code | `../blast-radius/SKILL.md` |
+| "Tear this apart", or a design or plan to challenge | `../interrogate/SKILL.md` |
+| Logic where every input or order of actions matters: parsing, scoring, permissions, money, sessions, concurrency | `../prove/SKILL.md` |
+| The project has no scripted way to use the real app | `../verify-app/SKILL.md`, once, then use what it made |
+| "Check my repo a bit every day" | **Daily read** |
+| "Security audit" of a whole repository | `../security-audit/SKILL.md`, after the user agrees to its estimate |
+
+## Before a push
+
+```bash
+C="${CLAUDE_SKILL_DIR}/check.py"
+python "$C" change <repo> [base]
+```
+
+1. **Free checks.** The project's own tests and type checks, then `gitleaks git --redact` on the new commits and `semgrep scan --config auto --metrics=off` on the changed files, where those tools exist. A failing test is the first bug.
+2. **Depth.** `change` prints a level, the reasons, and whether security matters.
+   - `none`: read the diff for a wrong setting or link. Done.
+   - `small`: read the diff and its callers. For each reason it names, do `blast-radius` on that one point.
+   - `large`: `interrogate`. Meanwhile use the real program the way a user does and compare it with `docs/spec.md` or the request.
+3. **Security.** When it prints `"secure": true`, also run `python "$C" secure <repo> [base]` in the background, even for one line. It is Cloudflare's diff review with one agent. "Not a pass" means not checked.
+4. A test that the change removed or loosened without a stated reason is a finding.
+5. **Verdict:** `safe to push`, or `not yet` with the bugs that block. Fix accepted bugs with `fix-bug`, then check the fixes once more. Two rounds at most.
+
+## Daily read
+
+One reading finds some bugs and misses others, so the script remembers which model read which version of each file.
+
+```bash
+python "$C" status <repo>
+python "$C" look <repo> next 6     # the most risky files nobody has read
+python "$C" look <repo> again 3    # second reading by another model
+```
+
+Judge the reports with the rules in `../interrogate/SKILL.md`. Report bugs; fix those the user picks.
+
+## Limits
+
+Commands that start agents run in the background. They stop at 95% of a Codex limit: then say what is left, and go on after the reset. Codex sends what it reads to OpenAI. The script leaves out `.env`, keys, databases and documents; still ask once per repository before the first run, and remember the answer.
+
+## Report
+
+For each bug: what was wrong, `file:line`, and the run that proves it. Then what is still open and what was not checked. "Nothing found" covers only what ran.

@@ -1,0 +1,36 @@
+---
+name: verify-app
+description: Give a project its own scripted way to start the real app, use it like a user, and keep the evidence. Use for "/verify-app", "make a verification skill for this repo", or when nobody can prove that a feature works except by hand.
+disable-model-invocation: true
+---
+
+# Verify the app
+
+Adapted from pstack's `create-verification-skill` (Lauren Tan, MIT). You write `.claude/skills/verify-<app>/SKILL.md` in the project, for an agent that has never seen the app.
+
+## 1. Ask the repository, not the user
+
+- **Surface:** what does a user touch: web page, command line, desktop app, API, library?
+- **Run:** the documented start command, ports, settings, test data, login.
+- **Drive:** what exists already, such as Playwright tests or HTTP endpoints. Only then a browser, a terminal session or plain HTTP.
+- **Observe:** screenshots, output, response bodies, logs, exit codes, database rows.
+- **Isolate:** can two copies run side by side? If not, say so in the skill.
+
+If the app does not start as it is, fix or report that first.
+
+## 2. Write the skill
+
+Frontmatter with a name and a description that says when to use it. Then, with real commands and no placeholders:
+
+- **Launch:** the exact command, from an empty data folder, and the sign that it is usable, not only running. How to stop it.
+- **Doctor:** one read-only check that this copy is worth testing: right version, our port, login valid.
+- **Drive:** stable handles: labels, routes, prompts. No coordinates.
+- **Evidence:** the action and the state after it, plus side effects such as files and rows. Where it is kept.
+- **Cleanup:** stop what the run started, by process id. Keep the evidence.
+- **Features:** the 3 to 5 most important ones: what it is, how a user gets there, how to drive it, what proves it works, what goes wrong.
+
+Test accounts and test data only. No real passwords in the file.
+
+## 3. Prove the skill
+
+Follow its own text once from start to end: launch, doctor, one feature, evidence, cleanup. The evidence must still be there afterwards. A skill that never ran is a draft. Put anything heavy on GitHub Actions.

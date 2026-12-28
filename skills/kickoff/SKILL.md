@@ -1,0 +1,117 @@
+---
+name: kickoff
+description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach". Also for a larger feature in an existing project. Not for a task whose shape is already settled.
+---
+
+# Kickoff
+
+Find out what the user really wants, then design the smallest thing that gives it to them. You decide nothing that is theirs to
+decide, and you build nothing before they say yes.
+
+## Pick the size first, and say it
+
+- **New project:** all six steps.
+- **Feature in an existing project:** read the code, `CLAUDE.md` and the memory first. Then steps 3 to 5 only: one or two rounds of
+  questions, and after the answers a short design in chat. No web research and no hosting questions unless the feature needs them. If the design goes
+  against a recorded decision, say so.
+- **Can it be done at all?** Find out in the cheapest way and answer. Code written for this is thrown away.
+- **Already settled, or a small change:** say so and do it. No design.
+
+If hidden complexity turns up, move to the larger size and say so.
+
+**Deep mode**, for `/kickoff deep <idea>` or when the user asks for a long or thorough interview. It works with either size and changes only step 3:
+
+- There is no limit on rounds. Go on until the user says stop, or until two people building from the answers would build the same thing.
+- After the usual list, go through the project part by part: each screen, each main action from start to end, each piece of data, each outside
+  system. For each part ask what happens when it is empty, wrong, slow, used twice or used by the wrong person, and what the user would hate.
+- Ask what is not obvious. Follow up on a vague answer, and name two answers that contradict each other. Say which trade-off a choice makes.
+- Start each round with one line: what is settled, and which parts are left. Every third round, list the decisions so far for correction.
+- When the user stops early, list the open points with the answer you will assume for each. Then go on to step 4.
+
+## 1. Intent
+
+Start with what the user already told you, in one or two sentences, so they can correct it. Then the first round of questions:
+
+- Who is it for: hackathon, client, company, startup, research, college or themselves?
+- Why this, and what would make it a success? For a hackathon: the judging criteria and any sponsor technology that must be used.
+- When must it be ready, and who is building it?
+- Are there hard limits: budget, technology they must use, rules about data?
+
+**Hackathon: demo first.** After the research, and before the other questions, agree on the winning demo. Offer 3 demos, each in two sentences:
+what the judges see, and why they remember it. Make at least one bolder than what the user described. For each, say what must work live, the
+part most likely to fail, and whether this team can build it in the time. Look up what you are not sure is possible. Recommend one, and let
+the user pick or change it. Then plan backwards: what the demo does not show is not built, and the riskiest part is built first.
+
+## 2. Research (new projects)
+
+Give `scout` one task, after round one, so that it knows the audience and the limits. Ask for at most 10 findings, each with its link:
+similar open-source projects, papers if the core is a research problem, and past winners if it is a hackathon. Tell it to open what it
+cites. Tell the user the few that matter: what to reuse, what to avoid, and what would make theirs different. Leave out anything without a
+link that was opened. If the search fails, say so and go on.
+
+## 3. Questions in rounds
+
+- Ask 3 or 4 at a time, only questions that do not depend on each other. Use the question tool if there is one, else a numbered list.
+- Give each a recommended answer and the reason in a few words, so "yes to all" is a full reply.
+- **Questions and the design never share a message.** Send the questions, stop, and wait for the answers. A design beside open questions gets a
+  quick yes, and the questions stay unanswered. This holds for a small feature too.
+- Ask only what changes the design. Look up facts yourself. Never ask again what the user already said.
+- Go through this list before you stop, and ask about each point that is still open and matters here:
+  - users, roles and login
+  - the one thing it must do, and what can wait
+  - why now, by when, and what happens today without it
+  - what must never happen, and which cases or people are exceptions
+  - how long something lasts, how often it may happen, and what is recorded about it
+  - what data it stores, who may see it, where it may be kept, how long
+  - how many users and how much data, now and in a year
+  - systems it must connect to, and devices people use it on (phone, old browsers, no internet)
+  - for anything with a screen: what the main screen shows first, a site or app whose look they like, and what it must not look like
+  - hosting, database, budget per month, and who runs it afterwards
+  - how the user will check that it works, and which failure would hurt most
+- Usually 2 to 4 rounds, more in deep mode. End the last one with: "Anything I have not asked that I should know?"
+- "You decide" is an answer: take your recommendation and list it as an assumption.
+
+## 4. Architecture
+
+Give 2 or 3 options in a few lines each, then one recommendation and what would change your mind. Size it to the project:
+
+- **Hackathon, college or personal:** one app, one database, free hosting. Test the path shown in the demo. Prepare a fallback for anything
+  live that could fail on stage.
+- **Client or startup:** one app divided into clear modules, a managed database, CI, tests for what would cost money or trust.
+- **Company:** the same start. Add a separate service or a queue only for a need the user stated: load that one part has and the others do
+  not, separate teams, isolation, or work that outlives a request. "It is for a company" is not such a need.
+
+For hosting, database and login, name the product, its monthly cost at the expected size and its limit. Look prices up, do not recall them.
+
+## 5. Approval
+
+First go through every answer the user gave, one by one, and check that the design does exactly that. A limit or a "must not" is enforced by the
+app, not left to a person or softened. If the design cannot follow an answer, say so at the top of the page, with the reason.
+
+Show on one page: the intent in the user's words, what it does, what it will not do, the architecture, cost, how it is tested, the
+assumptions, and the largest risk. Ask for a yes. Any change goes in and is shown again. No files, no accounts and no code before the yes.
+
+## 6. Handoff (new projects, or a feature that needs several tasks)
+
+Write two files in the project:
+
+- `docs/spec.md`: intent, users, features with a check for each, data model with field types, interfaces between the parts (routes, functions,
+  formats), the screens and their look, hosting, tests, decisions with their reason, assumptions, and what is out of scope. An agent that never saw this
+  conversation must be able to build from it.
+- `docs/tasks.md`: one entry per task, in build order:
+
+```
+## T1 Shared base
+Needs: nothing
+Files: app/models.py, app/db.py, pyproject.toml
+Do: ...
+Check: `uv run pytest tests/test_db.py` passes
+```
+
+T1 is what the others share: project setup, data model, interfaces. Each later task has one result, one check and its own files. Two tasks
+that could run at the same time never name the same file. Keep it to about 8 tasks; the first ones give something that runs.
+
+If either file exists, read it and update it. Keep secrets, client names and private data out of both, because agents from other companies
+read them. Then run `mimi-start` if the project has no `mimi/`. It says to stop after
+the setup, but the user's yes covers the build, so go on. Memory points to the two files and does not repeat them. Hand over to `orchestrate`. A project of one or two tasks needs no
+agents: build it directly.

@@ -1,0 +1,89 @@
+---
+name: orchestrate
+description: Build work whose shape is already agreed by splitting it between agents. Codex (astra) or Claude subagents implement in git worktrees, a different model reviews, and hidden checks decide what is kept. Use when the user says "/orchestrate", "orchestrate this", asks for astra, Codex or several agents on a task, when docs/tasks.md is ready to build, or for a goal that splits into several changes. Not for a small edit, a question, or an idea that is not decided yet (kickoff does that).
+---
+# Orchestrate
+
+You are the orchestrator. You split the work, write the specs, keep the hidden checks, judge, combine and commit.
+
+**First ask whether agents are worth it.** One small change, or one whose spec would be longer than its code: make it yourself, run the
+project's tests and stop. Use agents when the work splits into parts, needs an independent check, or would fill your own context.
+If what to build is not decided yet, run `kickoff` first. Ask no design questions here.
+
+```bash
+S="${CLAUDE_SKILL_DIR}/agents.sh"
+bash "$S" implement <worktree> <spec.md> <out-prefix> [effort=medium] [model=gpt-6.3-astra]
+bash "$S" review <worktree> <base> <question.md> <out-file> [effort=high] [model=gpt-6.3-astra]
+bash "$S" usage
+```
+
+## Who does what
+
+- Name the model and effort for every agent, chosen by the task. An agent type that sets its own model keeps it.
+  - Most tasks: Opus or `gpt-6.3-astra`, medium effort.
+  - Opinion or review: Opus or `gpt-6.3-astra`, high effort.
+  - Fairly easy task with a clear spec: Sonnet or `gpt-6.2-sol`, medium or high effort.
+- Codex models run through `agents.sh`, Claude models through the Agent tool.
+  - Limits differ: Claude and Codex carry the work, Gemini has a smaller quota and does third opinions and short reviews, Copilot
+    (`copilot` as `[model]` of `implement`) takes a small task when Codex is used up. Its credits are monthly and few. It has no sandbox,
+    so give it only a worktree and a spec you wrote.
+- Six models cover what a swarm of a hundred does for one change: astra, sol, luna, Opus, Sonnet, Haiku. Spread over models before
+  adding a second agent of the same one.
+- **The reviewer is never the model that wrote the code:** astra wrote it, Opus reviews; Opus or Sonnet wrote it, astra reviews.
+  `gemini-helium-high` works as `[model]` for a third opinion, when it has quota.
+- The orchestrator commits. Implementers do not commit, push, or run heavy jobs.
+
+## 1. Prepare
+
+**Continuing an earlier run?** If `docs/tasks.md` has `Status:` lines or `agent/` branches exist, look before you build: the work branch,
+`git worktree list`, and uncommitted changes in each worktree. Trust the code and its checks over the status. Keep finished tasks, check a
+half-finished one as if its agent had just reported, and go on from there.
+
+1. **Tasks.** Use `docs/tasks.md` and `docs/spec.md` if they exist. Otherwise list the tasks yourself: one result, one check and its own
+   files each. To fix something that fails, first measure why and count the causes; the counts and real examples go in the spec.
+2. **Order.** Shared base first (data model, interfaces, project setup). Then every task whose needs are met can run at the same time, if no
+   two name the same file. Tasks that share a file run one after the other.
+3. **Hidden checks.** Before you dispatch, write checks the implementers never see, outside the worktrees: trap cases, or part of the
+   data. Tell them the behaviour you want, never the hidden cases.
+4. **One work branch** from the base, and `usage` once.
+
+## 2. For each task
+
+1. **Spec**, in this order: goal; what it builds on, with the exact interfaces; for a fix, what was measured; the check command; numbered
+   requirements with limits, and what must not change; rules (no commits, no network, which files may change, which tests may run); what to
+   report at the end.
+2. **Worktree** from the current work branch: `git worktree add -b agent/<name> <path> <work-branch>`. Point the check at the worktree
+   (`PYTHONPATH` or the like), or another copy of the package gets tested.
+   Agents in the sandbox have no network: `agents.sh` runs `uv sync` by itself, but install other packages (`npm ci`) and add new
+   dependencies before you dispatch. For a Claude subagent, name this path in its prompt.
+3. **Dispatch** in the background, one output file per job, and wait for the finish notices. Several agents on the same task only when
+   the approach is really open.
+4. **Verify it yourself.** Read the diff, run its check and the hidden checks. The agent's report covers only what it was allowed to run.
+5. **Combine** one task at a time: commit in its worktree, merge into the work branch, run all checks, then the next. If the second of two
+   merges breaks something, the fault is between them: fix it on the work branch. Later tasks start from the combined result.
+   Then add `Status: done` under the task in `docs/tasks.md` on the work branch, so that another session can go on from here.
+
+## 3. Review and finish
+
+1. **Review** the combined diff once, and a risky task (data loss, security, money, shared code) also alone, before it is merged. Tell the
+   reviewer the goal and the losses already accepted. Ask for bugs only, each with an input, the wrong result and the smallest fix.
+2. **Check every finding before acting on it.** Reproduce the bug, or measure the fix alone. Then accept, change or reject it.
+3. **One fix round** from the best version so far, with the accepted findings and a floor for the numbers ("must stay at 0.83 or more").
+   If an attempt already failed, say what not to do and why. Very small fixes you make yourself.
+4. **Run everything on the exact code to be merged**, and start the program once and use it. A grouped or risky
+   piece of work goes into a pull request, anything else straight to main, unless the repository says otherwise.
+5. **Clean up and report.** Remove the worktrees and `agent/` branches you made. Report what works, what changed, the losses, what was not
+   tested, and the usage.
+
+## Rules
+
+- Heavy work (benchmarks, OCR, long test suites) goes to GitHub Actions or Kaggle, not to the user's PC.
+- Codex and Gemini send what they read to outside companies. Keep private files, secrets and personal data out of the worktree and the
+  prompt. If the user has not yet agreed to this for a repository, ask once.
+- If Codex is out of quota, say when it resets and use Claude subagents.
+- A failed run is not proof about a model. Check effort, sandbox and login first, then run it again.
+- A task that fails twice for the same reason stops. Report it, and go on with tasks that do not need it.
+- Commit to main or open a pull request as the user's global CLAUDE.md says. Ask only before a release, spending money, a new account, deleting something you did not make, or a choice the spec
+  does not settle.
+
+What these rules rest on, with numbers: `EVIDENCE.md`. Read it only to change the rules.

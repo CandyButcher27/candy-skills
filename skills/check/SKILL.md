@@ -25,7 +25,7 @@ C="${CLAUDE_SKILL_DIR}/check.py"
 python "$C" change <repo> [base]
 ```
 
-1. **Free checks.** The project's own tests and type checks, then `gitleaks git --redact` on the new commits and `semgrep scan --config auto --metrics=off` on the changed files, where those tools exist. A failing test is the first bug.
+1. **Free checks.** The project's own tests and type checks, then `gitleaks git --redact` on the new commits and `semgrep scan --config p/default --metrics=off --baseline-commit <base>`, where those tools exist. A failing test is the first bug.
 2. **Depth.** `change` prints a level, the reasons, and whether security matters.
    - `none`: read the diff for a wrong setting or link. Done.
    - `small`: read the diff and its callers. For each reason it names, do `blast-radius` on that one point.

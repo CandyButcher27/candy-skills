@@ -16,3 +16,9 @@ jobs:
       - run: python skills/readme/test_check_readme.py
       - run: python skills/mimi/memlayer.py selftest
       - run: python tests/test_plugin.py
+  security-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run --no-project --with pyyaml tests/test_security_checks.py

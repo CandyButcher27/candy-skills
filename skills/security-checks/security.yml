@@ -1,0 +1,51 @@
+name: security
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch: # by hand: scans everything, old code and the whole history included
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+
+jobs:
+  scan:
+    # A pull request from this repository was already scanned by its push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Find what is new
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          base="$BEFORE"
+          if [ "$EVENT" = workflow_dispatch ]; then
+            base=""
+          elif ! git merge-base --is-ancestor "${base:-none}" HEAD 2>/dev/null; then
+            base="$(git merge-base "origin/$DEFAULT" HEAD || true)"
+          fi
+          if [ "$base" = "$(git rev-parse HEAD)" ]; then base=""; fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
+          echo "Scanning ${base:+what changed since }${base:-everything}"
+
+      - name: Leaked keys and passwords
+        run: |
+          docker run --rm -v "$PWD:/repo" -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner --verbose ${BASE:+--log-opts="$BASE..HEAD"}
+
+      - name: Common mistakes in the code
+        if: always()
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            semgrep/semgrep:1.190.0 semgrep scan --config p/default --metrics=off --error ${BASE:+--baseline-commit "$BASE"}

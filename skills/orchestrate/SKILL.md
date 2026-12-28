@@ -59,7 +59,7 @@ half-finished one as if its agent had just reported, and go on from there.
 3. **Dispatch** in the background, one output file per job, and wait for the finish notices. Several agents on the same task only when
    the approach is really open.
 4. **Verify it yourself.** Read the diff, run its check and the hidden checks. The agent's report covers only what it was allowed to run.
-5. **Combine** one task at a time: commit in its worktree, merge into the work branch, run all checks, then the next. If the second of two
+5. **Combine** one task at a time, as soon as it passes: commit in its worktree (one commit for each step if the diff holds several), merge into the work branch without squashing, run all checks, then the next. If the second of two
    merges breaks something, the fault is between them: fix it on the work branch. Later tasks start from the combined result.
    Then add `Status: done` under the task in `docs/tasks.md` on the work branch, so that another session can go on from here.
 

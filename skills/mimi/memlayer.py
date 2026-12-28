@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -99,7 +100,12 @@ def save(p: Path, text: str, eol: str = "\n") -> None:
 
 
 def script_path() -> str:
+    """A plugin's folder changes with every version, so projects get the path of a copy that stays."""
     path = HERE / "memlayer.py"
+    if "/plugins/cache/" in HERE.as_posix():
+        path = Path.home() / ".mimi" / "bin" / "memlayer.py"
+        shutil.copytree(TEMPLATES, path.parent / "templates", dirs_exist_ok=True)
+        shutil.copy2(HERE / "memlayer.py", path)
     try:
         return "$HOME/" + path.relative_to(Path.home()).as_posix()
     except ValueError:
@@ -719,6 +725,7 @@ def main() -> int:
     if sys.argv[1] == "profile":
         print("\n".join(profile()) or "profile already set up, nothing to do")
         return 0
+    script_path()
     local = sys.argv[1] == "init" and "--local" in sys.argv
     args = [a for a in sys.argv[2:] if not (local and a == "--local")]
     root = Path(args[0] if args else ".").resolve()

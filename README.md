@@ -1,55 +1,90 @@
+<img src="docs/banner.png" alt="candy-skills: ten layers for building software with coding agents" width="100%">
+
 # candy-skills
 
-A Claude Code plugin marketplace with four plugins. Each one was tested on real work before it was added here.
+A coding agent writes code quickly and then forgets, guesses, and says "done" too early. This plugin gives Claude Code one skill for each of those moments, from the first idea to the README.
+
+[![Checks](https://github.com/CandyButcher27/candy-skills/actions/workflows/checks.yml/badge.svg)](https://github.com/CandyButcher27/candy-skills/actions/workflows/checks.yml)
+[![Last commit](https://img.shields.io/github/last-commit/CandyButcher27/candy-skills)](https://github.com/CandyButcher27/candy-skills/commits/main)
+[![Repository size](https://img.shields.io/github/repo-size/CandyButcher27/candy-skills)](https://github.com/CandyButcher27/candy-skills)
+[![Licence](https://img.shields.io/github/license/CandyButcher27/candy-skills)](LICENSE)
+
+## Install
 
 ```
 /plugin marketplace add CandyButcher27/candy-skills
-/plugin install vera@candy-skills
+/plugin install candy-skills@candy-skills
 ```
 
-Install any of `mimi`, `vera`, `scrappy` and `pixi` the same way.
+Then type `/check` in a project with an unpushed change, or `/kickoff` with an idea.
 
-## mimi: project memory
+You need Claude Code, Git and Python 3.11 or newer. The rest is optional and each skill says when it is missing: [uv](https://docs.astral.sh/uv/) for screenshots, the Codex and Gemini command line tools for second opinions, `gh` for GitHub, Node.js for the security review. It is developed on Windows with Git Bash.
 
-Keeps a `mimi/` folder in each project for what the code cannot tell an agent: current state, fixed issues, decisions with the reasons behind them, and traps. The project's `CLAUDE.md` imports it, so it loads every session with no hook.
+## The ten layers
 
-- `/mimi-start`: set a project up, or get a brief of where the last session stopped.
-- `/mimi-close`: write what the session learned, then check the memory for rot.
-- `/mimi`: audit the memory. `/mimi-logging`: show what it costs and saves.
+| Layer | Type | What you get |
+|---|---|---|
+| Idea | `/kickoff` | Questions in rounds, similar projects, an architecture that fits the size, then a spec and a task list |
+| Build | `/orchestrate`, `/good-night` | Work split between Claude, Codex, Gemini and Copilot in separate worktrees, reviewed by a model that did not write it. `/good-night` goes on until the goal is reached |
+| Memory | `/mimi-start`, `/mimi-close` | A `mimi/` folder with state, past bugs and decisions, and a short CLAUDE.md that is checked for dead paths |
+| Search | `/scrappy` | Web and social lookups that come back as ten lines with links, not as page dumps |
+| Testing | `/check`, `/fix-bug` | A router that picks the test your change needs. A finding counts only after a run proves it |
+| Security | `/security-audit` | Cloudflare's audit: one agent for a change, many for a whole repository |
+| Frontend | `/frontend`, `/pixi` | A design direction before code, then screenshots in two sizes and two themes with contrast, labels and overflow checked |
+| README | `/readme` | A banner made for the project, a text without filler, and a checker for dead links |
+| Observability | `/obs` | Success, retries, time, tokens and cost for each agent, stored and compared with last time |
+| Upkeep | `/tune-up` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read |
 
-Needs Python 3.11 or newer. Source and evaluation: https://github.com/CandyButcher27/mimi
+Testing has more tools that load only when they are needed: `/interrogate`, `/blast-radius`, `/prove`, `/verify-app` and `/no-comments`.
 
-## vera: pre-push verification
+## What it looks like
 
-Run `/vera` when a large change is finished and before you push. It:
+The layers that count things are plain scripts, so they cost no tokens to think. This is `/frontend` looking at a page:
 
-1. runs your test suite;
-2. writes a scope of every place untrusted input enters the change;
-3. sends three adversaries on three models (haiku, sonnet, opus) to break it, each in its own git worktree, each finding backed by a repro that ran;
-4. re-runs every repro itself and tests any scope line the adversaries skipped;
-5. traces unclear causes (`debugger` agent), predicts what a fix could break (`blast-radius` skill), and fixes each finding with the `patcher` agent, using the repro as the test;
-6. attacks the fixes again, for at most two rounds, and reports each finding as Complaint, Cause, Fix and Live Check.
+```
+contrast 1.9 | p.g "Pale text" | everywhere
+link goes nowhere | a "x" | everywhere
+moves although reduced motion is on | 1 endless animations | 1440
+scrolls sideways | div.w "wide" | everywhere
+text stays invisible | p.h "Hidden" | everywhere
+```
 
-It commits each fix on a `fix/vera-<date>` branch and never pushes.
+And this is one adversary of `/check` on a small shop with 8 planted bugs. It found all 8, each with a script that proves it. Three of its lines:
 
-Record so far: on real open-source repositories (GitPython, nltk, pyload, unstructured) the adversaries found new, reproducible bugs, one of which the maintainers later fixed upstream. On a generated Flask shop, vera found and fixed a session forgery that exposed other shoppers' orders, and a regular-expression stall that held one checkout for 9 seconds. All three adversaries missed the stall; vera's own check of the skipped scope lines caught it.
+```
+proofs/1_logout.py       BUG: the token still authenticates immediately after logout
+proofs/5_cancel_owner.py BUG: bob cancelled alice's order and restored stock
+proofs/2_pagination.py   BUG: page sizes are [1, 1], expected [2, 1]
+```
 
-## scrappy: lookups without page dumps
+## Sized for a subscription
 
-`/scrappy`, or any request to look something up. Every search goes to the `scout` agent, which reads the raw results and returns at most 10 bullets, each with its source URL. Raw mode, through the `scrappy` agent, writes full results to a file when you need exact URLs, image links or page text.
+The best public workflows assume a company's token budget. These skills keep the method and change the size: six different models instead of a hundred copies of one. A small change gets one adversary, a normal one two, a release six.
 
-The plugin starts the scrappy MCP server from https://github.com/CandyButcher27/scrappy with `uvx`, so it needs [uv](https://docs.astral.sh/uv/). Search sources need API keys. Run this once to add them:
+Skills that you call by name add nothing to the context until you type them.
+
+## Add the lookups
+
+`/scrappy` needs the [scrappy](https://github.com/CandyButcher27/scrappy) server, added once:
 
 ```
 uvx --from git+https://github.com/CandyButcher27/scrappy scrappy setup
+claude mcp add --scope user scrappy -- uvx --from git+https://github.com/CandyButcher27/scrappy scrappy mcp
 ```
 
-## pixi: distinctive frontends
+`/obs` reads the logs through [agent-obs](https://github.com/CandyButcher27/agent-obs), which runs on Windows: `npm install -g obs-agents`.
 
-`/pixi` builds a landing page or marketing site from a real site screenshot reference, instead of the look a model produces by default. The `pixi-builder` agent runs the same method unattended, for example to build two designs in parallel.
+## Limits
 
-pixi's scripts live in https://github.com/CandyButcher27/pixi. Set `PIXI_HOME` to a clone of that repository, or let the skill clone it to `~/.pixi` on first use. The repository does not include the reference gallery, so on a fresh install references come from scrappy (see above).
+- `/orchestrate` and the deep checks spend real quota. They stop at 95% of a Codex limit, but they do not know your Claude limit in advance.
+- Codex, Gemini and Copilot send the code they read to their makers. The skills ask before the first run in a repository.
+- "Nothing found" covers what ran, not the whole program.
+- `/pixi` works best with a gallery of references that is not public. Without it, it searches for new ones.
 
-## License
+## Credits
 
-MIT
+Much of this stands on public work, above all pstack by Lauren Tan and Cloudflare's security skill. [NOTICE.md](NOTICE.md) lists every source and its licence. `sources.json` pins the versions, and `/tune-up` tells you when one of them changed.
+
+Earlier versions of this repository were four plugins (`mimi`, `vera`, `scrappy`, `pixi`). Remove those before you install this one. `/check` and `/fix-bug` replace `vera`.
+
+MIT, see [LICENSE](LICENSE).

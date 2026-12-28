@@ -31,7 +31,7 @@ Start the Codex ones together, in the background:
 python "${CLAUDE_SKILL_DIR}/../check/check.py" interrogate <repo> --intent "<intent>" [--base <ref>] [--models sol,astra]
 ```
 
-Start each Claude one with the Agent tool: `general-purpose`, `isolation: "worktree"`, a named model, and the text of `brief.md` with the intent and the scope filled in. Leave a model out when its limit is above 90%, and say so in the report. Keep at least two vendors where you can.
+Start each Claude one with the Agent tool: `general-purpose`, `isolation: "worktree"`, a named model, and the text of `brief.md` with the intent and the scope filled in. When Codex is above 90% of a limit, a Claude agent takes its place: a change never goes without an adversary because one limit is used up. Say so in the report. Keep at least two vendors where you can.
 
 For a design or a plan, use only the Claude agents, with the plan as the scope. They must prototype or probe the current code.
 

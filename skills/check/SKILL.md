@@ -48,7 +48,7 @@ Judge the reports with the rules in `../interrogate/SKILL.md`. Report bugs; fix 
 
 ## Limits
 
-Commands that start agents run in the background. They stop at 95% of a Codex limit: then say what is left, and go on after the reset. Codex sends what it reads to OpenAI. The script leaves out `.env`, keys, databases and documents; still ask once per repository before the first run, and remember the answer.
+Commands that start agents run in the background. They stop at 95% of a Codex limit. Then let a Claude agent do that part with `../interrogate/brief.md`, or for security with `../security-audit/SKILL.md`, and say so. Codex sends what it reads to OpenAI. The script leaves out `.env`, keys, databases and documents; still ask once per repository before the first run, and remember the answer.
 
 ## Report
 

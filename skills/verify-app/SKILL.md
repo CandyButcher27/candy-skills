@@ -28,10 +28,16 @@ Frontmatter with a name and a description that says when to use it. Then, with r
 - **Cleanup:** stop what the run started, by process id. Keep the evidence.
 - **Features:** the 3 to 5 most important ones: what it is, how a user gets there, how to drive it, what proves it works, what goes wrong.
 
+End the features part with this rule, so that it reaches every agent that opens the skill: "Changed what a user sees or does? Update that feature's lines in the same commit. New important feature: add it. Removed: delete it."
+
 Test accounts and test data only. No real passwords in the file.
 
 ## 3. Prove the skill
 
 Follow its own text once from start to end: launch, doctor, one feature, evidence, cleanup. The evidence must still be there afterwards. A skill that never ran is a draft. Put anything heavy on GitHub Actions.
+
+## 4. Keep it right
+
+A map that is wrong sends every later agent the wrong way. When the skill exists already, compare it with the app: `git log -1 --format=%h -- .claude/skills/verify-<app>` gives its last change, `git log --oneline <that>..HEAD` what came after. Drive only the features those commits touch, correct their lines, and say which ones were wrong.
 
 With a proven skill, agents may merge their own pull requests here, under the conditions in `../orchestrate/SKILL.md`, section 3. Tell the user that.

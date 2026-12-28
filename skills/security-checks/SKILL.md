@@ -27,6 +27,8 @@ Only the repository in front of you gets them. Never go through the user's other
 
 **A real key was found:** the user must make a new one at the service and switch the old one off. Say this first. Removing the line does not help, because the key stays in the history. Never print the key.
 
+**"Mutable action tag":** the scan wants workflow actions pinned to a commit, because a tag can be moved to bad code. `gh api repos/<owner>/<action>/git/refs/tags/<tag> --jq .object.sha` gives it. Write the tag as a comment behind it.
+
 **A false alarm:** `# nosemgrep: <rule id>` with a reason on that line, or the fingerprint in `.gitleaksignore`. Do not switch a whole rule off for one line.
 
 ## What it costs

@@ -16,6 +16,7 @@ jobs:
       - run: python skills/readme/test_check_readme.py
       - run: python skills/mimi/memlayer.py selftest
       - run: python tests/test_plugin.py
+      - run: python tests/test_move_in.py
   security-checks:
     runs-on: ubuntu-latest
     steps:

@@ -89,7 +89,7 @@ First go through every answer the user gave, one by one, and check that the desi
 app, not left to a person or softened. If the design cannot follow an answer, say so at the top of the page, with the reason.
 
 Show on one page: the intent in the user's words, what it does, what it will not do, the architecture, cost, how it is tested, the
-assumptions, and the largest risk. Ask for a yes. Any change goes in and is shown again. No files, no accounts and no code before the yes.
+automatic security checks that its GitHub repository gets, the assumptions, and the largest risk. Ask for a yes. Any change goes in and is shown again. No files, no accounts and no code before the yes.
 
 ## 6. Handoff (new projects, or a feature that needs several tasks)
 
@@ -113,5 +113,6 @@ that could run at the same time never name the same file. Keep it to about 8 tas
 
 If either file exists, read it and update it. Keep secrets, client names and private data out of both, because agents from other companies
 read them. Then run `mimi-start` if the project has no `mimi/`. It says to stop after
-the setup, but the user's yes covers the build, so go on. Memory points to the two files and does not repeat them. Hand over to `orchestrate`. A project of one or two tasks needs no
+the setup, but the user's yes covers the build, so go on. Memory points to the two files and does not repeat them. When the project has a GitHub repository, or gets one, add the
+scans with `../security-checks/SKILL.md`: T1 commits the workflow. Hand over to `orchestrate`. A project of one or two tasks needs no
 agents: build it directly.

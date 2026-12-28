@@ -16,6 +16,7 @@ You choose the check. Take the first row that fits and read only that skill's fi
 | Logic where every input or order of actions matters: parsing, scoring, permissions, money, sessions, concurrency | `../prove/SKILL.md` |
 | The project has no scripted way to use the real app | `../verify-app/SKILL.md`, once, then use what it made |
 | "Check my repo a bit every day" | **Daily read** |
+| "Scan every push", leaked keys, packages with known holes | `../security-checks/SKILL.md` |
 | "Security audit" of a whole repository | `../security-audit/SKILL.md`, after the user agrees to its estimate |
 
 ## Before a push
@@ -31,6 +32,7 @@ python "$C" change <repo> [base]
    - `small`: read the diff and its callers. For each reason it names, do `blast-radius` on that one point.
    - `large`: `interrogate`. Meanwhile use the real program the way a user does and compare it with `docs/spec.md` or the request.
 3. **Security.** When it prints `"secure": true`, also run `python "$C" secure <repo> [base]` in the background, even for one line. It is Cloudflare's diff review with one agent. "Not a pass" means not checked.
+   No `.github/workflows/security.yml` in a repository on GitHub: offer `security-checks` in one line of the report. Add nothing unasked.
 4. A test that the change removed or loosened without a stated reason is a finding.
 5. **Verdict:** `safe to push`, or `not yet` with the bugs that block. Fix accepted bugs with `fix-bug`, then check the fixes once more. Two rounds at most.
 

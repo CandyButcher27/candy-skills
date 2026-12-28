@@ -18,6 +18,8 @@ A coding agent writes code quickly and then forgets, guesses, and says "done" to
 
 Then type `/check` in a project with an unpushed change, or `/kickoff` with an idea.
 
+Already have your own skills, agents and rules? Type `/move-in` first. It reads your setup and how often you use each part, then shows what stays, what merges and what gets replaced. It changes nothing before your yes, and the backup it makes puts everything back.
+
 You need Claude Code, Git and Python 3.11 or newer. The rest is optional and each skill says when it is missing: [uv](https://docs.astral.sh/uv/) for screenshots, the Codex and Gemini command line tools for second opinions, `gh` for GitHub, Node.js for the security review. It is developed on Windows with Git Bash.
 
 ## The ten layers
@@ -29,11 +31,11 @@ You need Claude Code, Git and Python 3.11 or newer. The rest is optional and eac
 | Memory | `/mimi-start`, `/mimi-close` | A `mimi/` folder with state, past bugs and decisions, and a short CLAUDE.md that is checked for dead paths |
 | Search | `/scrappy` | Web and social lookups that come back as ten lines with links, not as page dumps |
 | Testing | `/check`, `/fix-bug` | A router that picks the test your change needs. A finding counts only after a run proves it |
-| Security | `/security-audit` | Cloudflare's audit: one agent for a change, many for a whole repository |
+| Security | `/security-audit`, `/security-checks` | Cloudflare's audit when you ask for it, and three scans on GitHub that run on every push: leaked keys, packages with known holes, common code mistakes |
 | Frontend | `/frontend`, `/pixi` | A design direction before code, then screenshots in two sizes and two themes with contrast, labels and overflow checked |
 | README | `/readme` | A banner made for the project, a text without filler, and a checker for dead links |
 | Observability | `/obs` | Success, retries, time, tokens and cost for each agent, stored and compared with last time |
-| Upkeep | `/tune-up` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read |
+| Upkeep | `/tune-up`, `/move-in` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read. `/move-in` brings an older setup over |
 
 Testing has more tools that load only when they are needed: `/interrogate`, `/blast-radius`, `/prove`, `/verify-app` and `/no-comments`.
 
@@ -78,6 +80,7 @@ claude mcp add --scope user scrappy -- uvx --from git+https://github.com/CandyBu
 
 - `/orchestrate` and the deep checks spend real quota. They stop at 95% of a Codex limit, but they do not know your Claude limit in advance.
 - Codex, Gemini and Copilot send the code they read to their makers. The skills ask before the first run in a repository.
+- The three scans go only into a repository where you ask for them, or into a new project that `/kickoff` sets up. In a private one they use your GitHub Actions minutes.
 - "Nothing found" covers what ran, not the whole program.
 - `/pixi` works best with a gallery of references that is not public. Without it, it searches for new ones.
 

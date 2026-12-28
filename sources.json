@@ -8,6 +8,10 @@
     {"repo": "anthropics/skills", "path": "skills/frontend-design", "sha": "41bbe19d1a1a", "license": "Apache-2.0", "used_in": "frontend/direction.md"},
     {"repo": "emilkowalski/skills", "path": ".", "sha": "5d35219eb9f8", "license": "MIT", "used_in": "frontend/motion.md"},
     {"repo": "softaworks/agent-toolkit", "path": "skills/crafting-effective-readmes", "sha": "efbd228db868", "license": "MIT", "used_in": "readme"},
-    {"repo": "blader/humanizer", "path": "SKILL.md", "sha": "0c6cec54e991", "license": "MIT", "used_in": "readme"}
+    {"repo": "blader/humanizer", "path": "SKILL.md", "sha": "0c6cec54e991", "license": "MIT", "used_in": "readme"},
+    {"repo": "addyosmani/agent-skills", "path": "skills/doubt-driven-development", "sha": "7eb0d9e713ef", "license": "MIT", "used_in": "check/doubt.md"},
+    {"repo": "DeadInternetStudios/100x-engineer-skill", "path": "skills/100x/references/product.md", "sha": "4c1b1a899e80", "license": "MIT", "used_in": "kickoff/finished.md"},
+    {"repo": "getsentry/skills", "path": "skills/skill-scanner", "sha": "d18b7aa8ba87", "license": "Apache-2.0", "used_in": "tune-up/scan, tune-up/scan.md"},
+    {"repo": "GoogleChrome/modern-web-guidance", "path": ".", "sha": "f86bda736bdb", "license": "Apache-2.0", "used_in": "frontend/web-platform.md"}
   ]
 }

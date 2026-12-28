@@ -1,6 +1,6 @@
 ---
 name: check
-description: Testing layer. Picks the right check for the situation and runs it - a finished change before a push, a risky small diff, a bug report, rules that must always hold, a daily read of unread code. Use for "/check", "check this before I push", "is this safe to push", "find bugs in this", "test this properly", or "what could this break".
+description: Testing layer. Picks the right check for the situation and runs it - a finished change before a push, a risky small diff, a bug report, rules that must always hold, a daily read of unread code. Use for "/check", "check this before I push", "is this safe to push", "find bugs in this", "test this properly", "is this finished", "doubt this decision", or "what could this break".
 ---
 
 # Check
@@ -13,6 +13,8 @@ You choose the check. Take the first row that fits and read only that skill's fi
 | A finished change, before a push | the steps under **Before a push** |
 | "What could this break", or a small diff in shared code | `../blast-radius/SKILL.md` |
 | "Tear this apart", or a design or plan to challenge | `../interrogate/SKILL.md` |
+| A decision that is expensive to get wrong: money, logins, data that cannot come back, a migration | `doubt.md`, before you build on it |
+| "Is it finished?", or the last task of a product is done | `../kickoff/finished.md`, line by line, in the real app |
 | Logic where every input or order of actions matters: parsing, scoring, permissions, money, sessions, concurrency | `../prove/SKILL.md` |
 | The project has no scripted way to use the real app | `../verify-app/SKILL.md`, once, then use what it made |
 | "Check my repo a bit every day" | **Daily read** |
@@ -30,7 +32,7 @@ python "$C" change <repo> [base]
 2. **Depth.** `change` prints a level, the reasons, and whether security matters.
    - `none`: read the diff for a wrong setting or link. Done.
    - `small`: read the diff and its callers. For each reason it names, do `blast-radius` on that one point.
-   - `large`: `interrogate`. Meanwhile use the real program the way a user does and compare it with `docs/spec.md` or the request.
+   - `large`: `interrogate`. Meanwhile use the real program the way a user does and compare it with `docs/spec.md`, `docs/PRODUCT.md` or the request.
 3. **Security.** When it prints `"secure": true`, also run `python "$C" secure <repo> [base]` in the background, even for one line. It is Cloudflare's diff review with one agent. "Not a pass" means not checked.
    No `.github/workflows/security.yml` in a repository on GitHub: offer `security-checks` in one line of the report. Add nothing unasked.
 4. A test that the change removed or loosened without a stated reason is a finding.

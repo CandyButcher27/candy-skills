@@ -11,6 +11,10 @@ This plugin is MIT licensed. Parts of it come from, or are condensed from, the w
 | ideas in `frontend/direction.md` | `frontend-design` in [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0 |
 | ideas in `tune-up` and `mimi/PROJECT_RULES.md` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT |
 | ideas in `readme` | [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit), [blader/humanizer](https://github.com/blader/humanizer) | MIT |
+| `tune-up/scan/scan_skill.py` (unchanged copy, licence beside it), ideas in `tune-up/scan.md` | `skill-scanner` in [getsentry/skills](https://github.com/getsentry/skills) | Apache-2.0 |
+| ideas in `check/doubt.md` | `doubt-driven-development` in [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT |
+| ideas in `kickoff/finished.md` | [DeadInternetStudios/100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill) | MIT |
+| `frontend/web-platform.md` calls, and does not copy | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | Apache-2.0 |
 
 The MIT licence text of pstack, which covers the adapted skills:
 

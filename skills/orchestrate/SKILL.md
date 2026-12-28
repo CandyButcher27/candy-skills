@@ -72,6 +72,9 @@ half-finished one as if its agent had just reported, and go on from there.
    If an attempt already failed, say what not to do and why. Very small fixes you make yourself.
 4. **Run everything on the exact code to be merged**, and start the program once and use it. A grouped or risky
    piece of work goes into a pull request, anything else straight to main, unless the repository says otherwise.
+   **Merge your own pull request** only when all of these hold: the project has its own `verify-*` skill and its run passes on this exact code; all tests and CI pass; a model that did not write it has
+   reviewed it and no finding is open; and the project's rules do not forbid it. Not for money, logins, permissions, deleting or moving data, or a change of what the user agreed: those wait for them. Say in the pull request what
+   was checked, and tell the user what you merged. A merge is never a release.
 5. **Clean up and report.** Remove the worktrees and `agent/` branches you made. Report what works, what changed, the losses, what was not
    tested, and the usage.
 

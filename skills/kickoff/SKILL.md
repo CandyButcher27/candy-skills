@@ -30,7 +30,7 @@ If hidden complexity turns up, move to the larger size and say so.
 
 ## 1. Intent
 
-Start with what the user already told you, in one or two sentences, so they can correct it. Then the first round of questions:
+Say in your own words, in one or two sentences, what you think they want and which problem it solves. Do not repeat their words back: a wrong guess is easy to correct. Then the first round of questions:
 
 - Who is it for: hackathon, client, company, startup, research, college or themselves?
 - Why this, and what would make it a success? For a hackathon: the judging criteria and any sponsor technology that must be used.
@@ -93,12 +93,22 @@ automatic security checks that its GitHub repository gets, the assumptions, and 
 
 ## 6. Handoff (new projects, or a feature that needs several tasks)
 
-Write two files in the project:
+Write these files in the project:
 
 - `docs/spec.md`: intent, users, features with a check for each, data model with field types, interfaces between the parts (routes, functions,
   formats), the screens and their look, hosting, tests, decisions with their reason, assumptions, and what is out of scope. An agent that never saw this
   conversation must be able to build from it.
-- `docs/tasks.md`: one entry per task, in build order:
+- `docs/tasks.md`: one entry per task, in build order (example below).
+
+**What finished means.** Read `finished.md`. Each line that applies becomes a check in the spec, or an assumption with its reason.
+
+**What the user cares about.** Three short files, each only when it applies, from the user's answers and not from your taste. Mark what you assumed with `(assumed)`. Later agents read them:
+
+- `docs/PRODUCT.md`: who it is for, the one job, what it will never do, what matters more when two good things conflict. For products that go on after the first version.
+- `docs/DESIGN.md`: the look, the words, sites they like, what it must not look like. For anything with a screen; `frontend` reads it.
+- `docs/threat-model.md`: for logins, money or other people's data: who could attack, what must never happen, which risks the user accepts. Format in `../security-audit/THREAT-MODEL.md`; every security check reads it.
+
+An entry in `docs/tasks.md`:
 
 ```
 ## T1 Shared base
@@ -111,8 +121,8 @@ Check: `uv run pytest tests/test_db.py` passes
 T1 is what the others share: project setup, data model, interfaces. Each later task has one result, one check and its own files. Two tasks
 that could run at the same time never name the same file. Keep it to about 8 tasks; the first ones give something that runs.
 
-If either file exists, read it and update it. Keep secrets, client names and private data out of both, because agents from other companies
+If a file exists, read it and update it. Keep secrets, client names and private data out of all of them, because agents from other companies
 read them. Then run `mimi-start` if the project has no `mimi/`. It says to stop after
-the setup, but the user's yes covers the build, so go on. Memory points to the two files and does not repeat them. When the project has a GitHub repository, or gets one, add the
+the setup, but the user's yes covers the build, so go on. Memory points to these files and does not repeat them. When the project has a GitHub repository, or gets one, add the
 scans with `../security-checks/SKILL.md`: T1 commits the workflow. Hand over to `orchestrate`. A project of one or two tasks needs no
 agents: build it directly.

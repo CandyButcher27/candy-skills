@@ -1,7 +1,6 @@
 ---
 name: move-in
-description: Move someone from the Claude Code setup they already have to this one. Reads their rules, skills, agents, hooks and connectors, finds out how they work with them, shows what stays, what merges and what is replaced, makes a backup, and switches over only after a yes. Use for "/move-in", "adopt this setup", "I already have my own skills", "migrate my setup", "replace my old workflow with this", or right after installing candy-skills on a machine with an older setup. "/move-in back" undoes it.
-disable-model-invocation: true
+description: Move someone from the Claude Code setup they already have to this one, with a backup and only after a yes. Use for "/move-in", "adopt this setup", "migrate my setup", "replace my old workflow with this". "/move-in back" undoes it.
 ---
 
 # Move in
@@ -40,6 +39,7 @@ Put each old part in one row. Read both sides before you call one better.
 | **Replace** | ours does all that theirs does | theirs moves to the trash folder |
 | **Ask** | you are not sure, or a different habit is needed | one question with a recommendation |
 
+- A skill that others wrote and that stays gets a look with `../tune-up/scan.md`.
 - Two skills for one job is the worst result: the agent picks one at random. Each job ends with one owner.
 - A name they type every day is worth keeping. When it goes, say which name takes its place.
 - Unused is not useless. A skill for a yearly task has no uses in the logs. Say it, and keep it unless they agree.

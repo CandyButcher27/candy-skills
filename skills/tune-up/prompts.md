@@ -19,6 +19,6 @@ Keep every safety and money rule until something else enforces it.
 - Say what to do. A ban needs the wanted behaviour beside it.
 - What a script can do, a script does.
 
-**Prove a doubtful part.** For text that loads in every session: take one or two real tasks with an automatic check, run each 3 times with and 3 times without the text, in clean copies, and fix the rule before the first run ("it stays if at least 2 more runs pass, or tokens fall by 10%"). Then follow the rule. Skip this for a skill that is only typed now and then.
+**Prove a doubtful part.** For text that loads in every session: take one or two real tasks with an automatic check, run each 3 times with and 3 times without the text, in clean copies, and fix the rule before the first run ("it stays if at least 2 more runs pass, or tokens fall by 10%"). Then follow the rule. `rules_test.py` does the runs and the count. Take tasks where the rule should matter, and test a rule only after it has been in use for some weeks. Skip this for a skill that is only typed now and then.
 
 Sources: pstack's `no-prose` and Matt Pocock's `writing-for-agents` (both MIT), condensed.

@@ -1,7 +1,6 @@
 ---
 name: verify-app
-description: Give a project its own scripted way to start the real app, use it like a user, and keep the evidence. Use for "/verify-app", "make a verification skill for this repo", or when nobody can prove that a feature works except by hand.
-disable-model-invocation: true
+description: Give a project its own scripted way to start the real app, use it like a user, and keep the evidence. Use for "/verify-app", "teach agents to use my app", or when nobody can prove that a feature works except by hand.
 ---
 
 # Verify the app
@@ -34,3 +33,5 @@ Test accounts and test data only. No real passwords in the file.
 ## 3. Prove the skill
 
 Follow its own text once from start to end: launch, doctor, one feature, evidence, cleanup. The evidence must still be there afterwards. A skill that never ran is a draft. Put anything heavy on GitHub Actions.
+
+With a proven skill, agents may merge their own pull requests here, under the conditions in `../orchestrate/SKILL.md`, section 3. Tell the user that.

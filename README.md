@@ -35,7 +35,7 @@ You need Claude Code, Git and Python 3.11 or newer. The rest is optional and eac
 | Frontend | `/frontend`, `/pixi` | A design direction before code, then screenshots in two sizes and two themes with contrast, labels and overflow checked |
 | README | `/readme` | A banner made for the project, a text without filler, and a checker for dead links |
 | Observability | `/obs` | Success, retries, time, tokens and cost for each agent, stored and compared with last time |
-| Upkeep | `/tune-up`, `/move-in` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read. `/move-in` brings an older setup over |
+| Upkeep | `/tune-up`, `/move-in` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read. Scans a stranger's skill before you install it, finds what you keep correcting, and tests whether a rule helps. `/move-in` brings an older setup over |
 
 Testing has more tools that load only when they are needed: `/interrogate`, `/blast-radius`, `/prove`, `/verify-app` and `/no-comments`.
 

@@ -17,6 +17,8 @@ jobs:
       - run: python skills/mimi/memlayer.py selftest
       - run: python tests/test_plugin.py
       - run: python tests/test_move_in.py
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+      - run: python tests/test_tune_up.py
   security-checks:
     runs-on: ubuntu-latest
     steps:

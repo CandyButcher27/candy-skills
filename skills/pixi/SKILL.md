@@ -20,6 +20,7 @@ Read a step's file when you get there, not before.
 3. **Spec.** Write `spec.md` beside the page, as `spec.md` in this skill's folder describes. Building from your own full spec is what avoids the default look.
 4. **Build** from the spec. If they disagree, change the spec first. `build.md` has the rules; for the advanced tier also `react.md`.
 5. **Check.** `pixi_check.py <path to index.html>`. Open the `pixi-shot.png` it writes. Then `uv run "${CLAUDE_SKILL_DIR}/../frontend/look.py" <page> <folder>` and `../frontend/review.md`. Fix, and check again. House style above 3 of 7: go further towards the reference. No motion counted: the signature moment does not run.
+6. **Second round.** A landing page is for others to see, so do step 5 of `../frontend/SKILL.md` once. For a menu, dialog or scroll effect look at `../frontend/web-platform.md` first.
 
 **Report:** the page, the spec, the reference's address or "none", the score, and what you could not check.
 

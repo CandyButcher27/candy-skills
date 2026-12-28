@@ -20,32 +20,72 @@ STATE = f"{DIR}/STATE.md"
 ISSUES = f"{DIR}/ISSUES.md"
 DECISIONS = f"{DIR}/decisions.md"
 AGENT_FILES = ("CLAUDE.md", "AGENTS.md", "GEMINI.md")
+LOCAL_FILE = "CLAUDE.local.md"
+PROFILE = ".mimi/PROFILE.md"
+PROFILE_CAP = 40
+PROFILE_START = "<!-- mimi:profile:start -->"
+PROFILE_POINTER = f"""{PROFILE_START}
+@~/{PROFILE}
+If ~/{PROFILE} is not already in your context, read it before starting any task.
+Before your first command in a folder that has `{MAP}`, read that file and `{STATE}`, unless they are already in your context.
+<!-- mimi:profile:end -->
+"""
+AUTO_START = "<!-- mimi:auto:start -->"
+AUTO_END = "<!-- mimi:auto:end -->"
+SEARCH_RULE = ("No full answer in the file you opened? Before you move on, search all of memory for the error text, names "
+               f"and other words for it: `grep -rniE \"word1|word2\" {DIR}/`")
+SUB_RULE = (f"Each folder below keeps its own memory, which may not load by itself. Before your first command there, "
+            f"read its `{MAP}` and `{STATE}`:")
+SUB_DEPTH = 3
+SKIP_DIRS = {"node_modules", "venv", "__pycache__", "site-packages"}
 POINTER = f"{START}\n@{MAP}\nIf {MAP} is not already in your context, read it and {STATE} before starting any task.\n{END}\n"
 SEEDED = ("MIMI.md", "STATE.md", "ISSUES.md", "decisions.md", "memory/external.md")
 CAPS = {MAP: 100, STATE: 60}
 MEMORY_CAP = 150
 AUTOLOAD_CAP = 16_000
 STALE_DAYS = 90
+RULES_CAP = 80
+BLOCK = re.compile(rf"{START}.*?{END}", re.S)
+WRITTEN_FILE = re.compile(r"(?:--?o(?:ut(?:put)?)?[ =]|> ?)\S+")
+NAMED_FILE = re.compile(r"(?<![\w./~$<>*:@\\-])((?:[\w-][\w.-]*/)+[\w.-]+\.(?:py|js|mjs|ts|tsx|jsx|sh|ps1|sql|go|rs|md))(?![\w/*])")
+NPM_SCRIPT = re.compile(r"\b(?:npm|pnpm) run ([\w:-]+)")
 VERIFIED = re.compile(r"Last verified:\s*(\S+)")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 FENCE = re.compile(r"^```.*?^```[^\n]*$", re.S | re.M)
+FENCE_SPLIT = re.compile(rf"({FENCE.pattern})", re.S | re.M)
+MAP_IMPORT = re.compile(rf"^@{re.escape(MAP)}\s*$", re.M)
+# a block that lost its end marker must not swallow the lines up to the next one
+AUTO = re.compile(rf"{AUTO_START}\n(?:(?!{AUTO_START}).)*?{AUTO_END}\n\n?", re.S)
+WRITE_SECTION = re.compile(r"^### What to write", re.M)
+SUPERSEDED = re.compile(r"\A#+ (?:[^\n]*\(superseded[^\n]*\)|\S+ — superseded\b[^\n]*)$|^superseded by \S+$", re.I | re.M)
+STATE_IMPORT = re.compile(r"^@(mimi/)?STATE\.md\s*$", re.M)
 INDEX_LINE = re.compile(r"^(- .*?→ `(mimi/memory/[^`]+\.md)`)(?: — (?:contains: .*|empty))?$", re.M)
 TOP_LINE = re.compile(r"^(- .*?→ `(mimi/ISSUES\.md|mimi/decisions\.md)`.*?)(?: — (?:contains: .*|empty))?$", re.M)
 HEADING = re.compile(r"^#{2,3} (.+)$", re.M)
 ISSUE = re.compile(r"^#{2,3} (ISS-.*)$", re.M)
+ISSUE_START = re.compile(r"^(?=#{1,2} |### ISS-)", re.M)
 HANDOFF = ("Branch:", "Uncommitted:", "Stopped at:", "Tried, failed:", "Resume with:")
 LAST_SESSION = re.compile(r"^## Last session[^\n]*\n(.*?)(?=^#{1,2} |\Z)", re.M | re.S)
 CONFLICT = re.compile(r"^(<{7}|>{7})( |$)", re.M)
 SEARCH_CMD = re.compile(r"\b(grep|rg|find|git grep|git log)\b")
+SEARCHED = f"{DIR}/ (searched)"
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?^\s*\2\s*$", re.S | re.M)
+SEGMENT = re.compile(r"&&|\|\||[;|\n]")
+TOKEN = re.compile(r"\"[^\"]*\"|'[^']*'|\S+")
+SHELL_READERS = {"cat", "head", "tail", "sed", "awk", "less", "more", "bat", "nl", "grep", "rg", "Get-Content", "gc", "Select-String", "sls"}
 BYTES_PER_TOKEN = 4
 MIN_SESSIONS = 3
+MIN_SUB_CALLS = 3
 
 
 def load(p: Path) -> tuple[str, str]:
     if not p.exists():
         return "", "\n"
-    with open(p, encoding="utf-8", newline="") as f:
-        raw = f.read()
+    try:
+        with open(p, encoding="utf-8", newline="") as f:
+            raw = f.read()
+    except UnicodeDecodeError:
+        raise SystemExit(f"error: {p} is not valid UTF-8, re-save it as UTF-8")
     return raw.replace("\r\n", "\n"), "\r\n" if "\r\n" in raw else "\n"
 
 
@@ -76,7 +116,25 @@ def is_empty(text: str) -> bool:
     return not any(l.strip() and not l.startswith("# ") and not l.startswith("Last verified:") for l in body.splitlines())
 
 
+def imports_map(text: str) -> bool:
+    return bool(MAP_IMPORT.search(FENCE.sub("", text)))
+
+
+def appended(text: str, block: str) -> str:
+    return text.rstrip() + ("\n\n" if text.strip() else "") + block
+
+
+def with_import(text: str) -> str:
+    if START not in text:
+        return appended(text, POINTER)
+    # a damaged block may hold lines the user wants, so the import goes in and nothing comes out
+    head, tail = text.split(START, 1)
+    return head + (POINTER.removesuffix(f"{END}\n") + tail.removeprefix("\n") if END in tail else POINTER + tail.removeprefix("\n"))
+
+
 def agent_files(root: Path) -> list[str]:
+    if imports_map(read(root / LOCAL_FILE)):
+        return [LOCAL_FILE, *(n for n in AGENT_FILES if START in read(root / n))]
     # a file holding SKIP is a document that happens to share the name, such as a product's own AGENTS.md
     found = [n for n in AGENT_FILES if (root / n).exists() and SKIP not in read(root / n)]
     # with none, make both: Claude Code reads CLAUDE.md, and Codex, OpenCode, Cursor and Copilot read AGENTS.md
@@ -84,15 +142,52 @@ def agent_files(root: Path) -> list[str]:
 
 
 def autoload(root: Path) -> int:
-    largest = max((len(read(root / n).encode("utf-8")) for n in agent_files(root)), default=0)
-    return largest + sum(len(read(root / n).encode("utf-8")) for n in (MAP, STATE))
+    def size(name: str) -> int:
+        return len(read(root / name).encode("utf-8"))
+
+    files = agent_files(root)
+    largest = max((size(n) for n in files if n != LOCAL_FILE), default=0)
+    if LOCAL_FILE in files:
+        largest = max(largest, size("CLAUDE.md") + size(LOCAL_FILE))
+    return largest + size(MAP) + size(STATE)
 
 
 def memory_files(root: Path) -> list[str]:
     return sorted(p.relative_to(root).as_posix() for p in (root / DIR / "memory").rglob("*.md"))
 
 
-def init(root: Path) -> list[str]:
+def exclude_from_git(root: Path, name: str) -> None:
+    out = subprocess.run(["git", "rev-parse", "--git-path", "info/exclude"], cwd=root, capture_output=True, text=True)
+    if out.returncode or not subprocess.run(["git", "check-ignore", "-q", name], cwd=root).returncode:
+        return
+    path = root / out.stdout.strip()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text, eol = load(path)
+    save(path, text + ("" if not text or text.endswith("\n") else "\n") + name + "\n", eol)
+
+
+def profile() -> list[str]:
+    done = []
+    path = Path.home() / PROFILE
+    if not path.exists():
+        path.parent.mkdir(exist_ok=True)
+        save(path, render("PROFILE.md"))
+        done.append(f"created ~/{PROFILE}")
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+    for folder, name in ((claude, "CLAUDE.md"), (Path.home() / ".codex", "AGENTS.md"),
+                         (Path.home() / ".config/opencode", "AGENTS.md"), (Path.home() / ".gemini", "GEMINI.md")):
+        # OpenCode reads ~/.claude/CLAUDE.md only while it has no global AGENTS.md of its own
+        if folder.name == "opencode" and not (folder / name).exists() and claude.is_dir():
+            continue
+        if folder.is_dir():
+            text, eol = load(folder / name)
+            if PROFILE_START not in text:
+                save(folder / name, appended(text, PROFILE_POINTER), eol)
+                done.append(f"added the profile import to {folder / name}")
+    return done
+
+
+def init(root: Path, local: bool = False) -> list[str]:
     done = []
     for name in SEEDED:
         dst = root / DIR / name
@@ -109,29 +204,70 @@ def init(root: Path) -> list[str]:
     if not unignore.exists():
         save(unignore, "!*\n")
         done.append(f"created {DIR}/.ignore (lets agent search tools see {DIR}/ although git ignores it)")
-    for name in agent_files(root):
+    if local:
+        exclude_from_git(root, LOCAL_FILE)
+    for name in [LOCAL_FILE] if local else agent_files(root):
         text, eol = load(root / name)
-        if START not in text:
-            sep = "\n\n" if text.strip() else ""
-            save(root / name, text.rstrip() + sep + POINTER, eol)
+        if not imports_map(text):
+            save(root / name, with_import(text), eol)
             done.append(f"added the {MAP} import to {name}")
     index(root)
     return done
 
 
+def sub_projects(root: Path) -> list[str]:
+    found = []
+    for path, dirs, _ in os.walk(root):
+        here = Path(path)
+        if here != root and (here / MAP).exists():
+            found.append(here.relative_to(root).as_posix())
+            dirs.clear()
+        elif len(here.relative_to(root).parts) >= SUB_DEPTH:
+            dirs.clear()
+        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS and here / d != root / DIR]
+    return sorted(found)
+
+
+def auto_block(root: Path) -> str:
+    lines = [SEARCH_RULE]
+    if subs := sub_projects(root):
+        lines += ["", SUB_RULE, *(f"- `{s}/`" for s in subs)]
+    return "\n".join([AUTO_START, *lines, AUTO_END, "", ""])
+
+
+def with_auto_block(root: Path, text: str) -> str:
+    block, rest = auto_block(root), AUTO.sub("", text)
+    if AUTO.search(text):
+        at = AUTO.search(text).start()
+    elif section := WRITE_SECTION.search(rest):
+        at = section.start()
+    else:
+        rest = rest.rstrip() + "\n\n"
+        at = len(rest)
+    return rest[:at] + block + rest[at:]
+
+
+def headings(body: str, rel: str) -> list[str]:
+    if rel == DECISIONS:
+        body = "".join(e for e in re.split(r"^(?=#{2,3} )", body, flags=re.M) if not SUPERSEDED.search(e))
+    return HEADING.findall(body)
+
+
 def indexed(root: Path, text: str) -> str:
     def fill(m: re.Match) -> str:
         body = FENCE.sub("", COMMENT.sub("", read(root / m[2])))
-        heads = HEADING.findall(body)
+        heads = headings(body, m[2])
         if heads:
             return m[1] + f" — contains: {'; '.join(h.strip() for h in heads)}"
-        return m[1] + (" — empty" if is_empty(body) else "")
+        return m[1] + (" — empty" if is_empty(read(root / m[2])) else "")
 
     # ISSUES.md is append-only and found by grepping the symptom, so only decisions.md lists its headings
     def top(m: re.Match) -> str:
         return fill(m) if m[2] == DECISIONS else m[1] + (" — empty" if is_empty(read(root / m[2])) else "")
 
-    return TOP_LINE.sub(top, INDEX_LINE.sub(fill, text))
+    parts = FENCE_SPLIT.split(text)
+    parts[::2] = [TOP_LINE.sub(top, INDEX_LINE.sub(fill, part)) for part in parts[::2]]
+    return with_auto_block(root, "".join(parts))
 
 
 def index(root: Path) -> bool | None:
@@ -145,6 +281,32 @@ def index(root: Path) -> bool | None:
     return new != text
 
 
+def project_files(root: Path) -> list[str]:
+    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=root, capture_output=True, text=True, encoding="utf-8")
+    return out.stdout.splitlines() if not out.returncode else []
+
+
+def rule_problems(root: Path, name: str, files: list[str]) -> list[str]:
+    """Rules that cost tokens or point at nothing. The memory block is mimi's own and does not count."""
+    rules = COMMENT.sub("", BLOCK.sub("", read(root / name)))
+    problems = []
+    if (n := sum(bool(line.strip()) for line in rules.splitlines())) > RULES_CAP:
+        problems.append(f"{name}: {n} lines of rules load into every session, cap {RULES_CAP}; see PROJECT_RULES.md in the mimi skill")
+    for path in sorted(set(NAMED_FILE.findall(WRITTEN_FILE.sub("", rules)))):
+        if files and not (root / path).exists() and not any(f == path or f.endswith(f"/{path}") for f in files):
+            problems.append(f"{name}: names {path}, which does not exist")
+    manifests = [f for f in files if f.split("/")[-1] == "package.json"]
+    if manifests:
+        scripts = set()
+        for f in manifests:
+            try:
+                scripts |= set(json.loads(read(root / f)).get("scripts", {}))
+            except (ValueError, AttributeError):
+                return problems
+        problems += [f"{name}: names the script `{s}`, which no package.json has" for s in sorted(set(NPM_SCRIPT.findall(rules)) - scripts)]
+    return problems
+
+
 def check(root: Path) -> list[str]:
     problems = []
     for name, cap in CAPS.items():
@@ -153,14 +315,24 @@ def check(root: Path) -> list[str]:
             problems.append(f"{name}: missing, run init")
         elif (n := len(read(p).splitlines())) > cap:
             problems.append(f"{name}: {n} lines, cap {cap}")
+    problems += [f"{name}: missing, run init" for name in (ISSUES, DECISIONS) if not (root / name).exists()]
+    if (root / STATE).exists() and is_empty(read(root / STATE)):
+        problems.append(f"{STATE}: empty, so a session starts without the current state")
+    files = project_files(root)
     for name in agent_files(root):
-        if START not in read(root / name):
-            problems.append(f"{name}: does not import {MAP}, so memory never loads; run init")
-    if (root / DIR / ".gitignore").exists() and read(root / DIR / ".ignore") != "!*\n":
+        if not imports_map(read(root / name)):
+            problems.append(f"{name}: does not import {MAP}, so memory never loads; run init (init --local keeps the import out of git)")
+        problems += rule_problems(root, name, files)
+    if (n := len(read(Path.home() / PROFILE).splitlines())) > PROFILE_CAP:
+        problems.append(f"~/{PROFILE}: {n} lines, cap {PROFILE_CAP}")
+    if (root / DIR / ".gitignore").exists() and read(root / DIR / ".ignore").strip() != "!*":
         problems.append(f"{DIR}/.ignore: missing, so agent search tools cannot see {DIR}/; run init")
     mapped = read(root / MAP)
-    refs = {m[2] for m in INDEX_LINE.finditer(mapped)}
-    if (loaded := autoload(root)) > AUTOLOAD_CAP:
+    refs = {m[2] for m in INDEX_LINE.finditer(FENCE.sub("", mapped))}
+    if mapped and not STATE_IMPORT.search(mapped):
+        problems.append(f"{MAP}: does not import @STATE.md, so the current state never loads; add that line back")
+    # the generated block is the script's own text, which nobody can shorten
+    if (loaded := autoload(root) - sum(len(b.encode("utf-8")) for b in AUTO.findall(mapped))) > AUTOLOAD_CAP:
         problems.append(f"instruction file + {MAP} + {STATE}: {loaded:,} bytes load into every session, cap {AUTOLOAD_CAP:,}; merge memory files or shorten headings")
     if mapped and indexed(root, mapped) != mapped:
         problems.append(f"{MAP}: index lines are stale, run index")
@@ -191,7 +363,7 @@ def check(root: Path) -> list[str]:
         if not (root / ref).exists():
             problems.append(f"{MAP}: points to {ref}, which does not exist")
     issues = FENCE.sub("", COMMENT.sub("", read(root / ISSUES)))
-    for entry in re.split(r"^(?=#{1,6} )", issues, flags=re.M):
+    for entry in ISSUE_START.split(issues):
         m = ISSUE.match(entry)
         if m and ("Symptom:" not in entry or "Cause:" not in entry):
             problems.append(f"{ISSUES}: '{m[1].strip()}' needs Symptom: and Cause:")
@@ -209,15 +381,86 @@ def transcript_dir(root: Path) -> Path:
     return home / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(root))
 
 
-def session(path: Path, root: Path) -> dict:
-    s = {"start": None, "prompts": 0, "closes": 0, "input": 0, "cached": 0, "output": 0, "tools": 0, "searches": 0, "init": False, "reads": Counter()}
-    usage, tools = {}, {}
+def resolve(path: str, cwd: str) -> str:
+    path = os.path.expanduser(path.replace("\\", "/"))
+    if os.name == "nt":
+        path = re.sub(r"^/(?:mnt/)?([a-zA-Z])/", r"\1:/", path)
+    return os.path.normpath(os.path.join(cwd, path))
+
+
+def memory_file(path: str, cwd: str, root: Path) -> str | None:
+    try:
+        rel = Path(resolve(path, cwd)).relative_to(root).as_posix()
+    except ValueError:
+        return None
+    if rel in (DIR, f"{DIR}/memory") or (rel.startswith(f"{DIR}/") and "*" in rel):
+        return SEARCHED
+    return rel if rel in (ISSUES, DECISIONS) or (rel.startswith(f"{DIR}/memory/") and rel.endswith(".md")) else None
+
+
+# ponytail: splits on shell separators without parsing quotes, so a quoted `;` or `|` can hide a read; a real parser if counts look off
+def shell_reads(command: str, cwd: str, root: Path) -> set[str]:
+    found = set()
+    for segment in SEGMENT.split(HEREDOC.sub(r"<<\3", command)):
+        words = [w.strip("\"'") for w in TOKEN.findall(segment)]
+        if len(words) > 1 and words[0] in ("cd", "Set-Location"):
+            cwd = resolve(words[1], cwd)
+            continue
+        if words[:2] == ["git", "grep"]:
+            words = words[1:]
+        if not words or words[0] not in SHELL_READERS or (words[0] == "sed" and any(w.startswith("-i") for w in words)):
+            continue
+        for i, word in enumerate(words[1:], 1):
+            if ">" not in word and not words[i - 1].endswith(">") and (rel := memory_file(word, cwd, root)):
+                found.add(rel)
+    return found
+
+
+def sub_use(name: str, args: dict, cwd: str, root: Path, subs: list[str]) -> tuple[set[str], set[str]]:
+    # which sub-projects one tool call worked in, and whose memory it read
+    worked, read_ = set(), set()
+
+    def place(path: str) -> tuple[str | None, bool]:
+        full = Path(resolve(path, cwd))
+        sub = next((s for s in subs if full.is_relative_to(root / s)), None)
+        return sub, bool(sub) and full.is_relative_to(root / sub / DIR)
+
+    if name not in ("Bash", "PowerShell"):
+        sub, in_memory = place(str(args.get("file_path") or args.get("path") or cwd))
+        if sub and not in_memory:
+            worked.add(sub)
+        elif sub and name in ("Read", "Grep"):
+            read_.add(sub)
+        return worked, read_
+    for segment in SEGMENT.split(HEREDOC.sub(r"<<\3", str(args.get("command", "")))):
+        words = [w.strip("\"'") for w in TOKEN.findall(segment)]
+        if len(words) > 1 and words[0] in ("cd", "Set-Location"):
+            cwd = resolve(words[1], cwd)
+            continue
+        if not words:
+            continue
+        places = [place(w) for w in words[1:] if "/" in w or "\\" in w]
+        memory = {s for s, in_memory in places if in_memory}
+        if memory and words[0] in SHELL_READERS and ">" not in segment.replace("2>", ""):
+            read_ |= memory
+        elif not memory:
+            worked |= {s for s, _ in [*places, place(".")] if s}
+    return worked, read_
+
+
+def session(path: Path, root: Path, subs: list[str] = []) -> dict:
+    s = {"start": None, "prompts": 0, "closes": 0, "input": 0, "cached": 0, "output": 0, "tools": 0, "searches": 0, "init": False, "reads": Counter(), "subs": {}}
+    usage, tools, reads, steps, failed, closing = {}, {}, {}, [], set(), False
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 ev = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            loaded = ev.get("attachment") or {}
+            if loaded.get("type") == "nested_memory" and not ev.get("isSidechain"):
+                # Claude Code loads a folder's memory by itself when the Read tool opens a file there
+                steps.append(("", set(), {s for s in subs if Path(str(loaded.get("path"))) == root / s / MAP}))
             if ev.get("isSidechain") or ev.get("type") not in ("user", "assistant"):
                 continue
             s["start"] = s["start"] or ev.get("timestamp")
@@ -225,15 +468,34 @@ def session(path: Path, root: Path) -> dict:
             content = msg.get("content") or []
             if ev["type"] == "assistant":
                 usage[msg.get("id")] = msg.get("usage") or {}
-                tools.update((c["id"], c) for c in content if isinstance(c, dict) and c.get("type") == "tool_use")
+                for c in content:
+                    if not isinstance(c, dict) or c.get("type") != "tool_use":
+                        continue
+                    tools[c["id"]] = c
+                    args, cwd = c.get("input") or {}, ev.get("cwd") or str(root)
+                    closing |= c.get("name") == "Skill" and args.get("skill") == "mimi-close"
+                    # closing re-reads memory to update it, which says nothing about whether the work used it
+                    if closing:
+                        continue
+                    if subs:
+                        steps.append((c["id"], *sub_use(c.get("name", ""), args, cwd, root, subs)))
+                    if c.get("name") in ("Read", "Grep") and (target := args.get("file_path") or args.get("path")):
+                        reads[c["id"]] = {memory_file(target, cwd, root)} - {None}
+                    elif c.get("name") in ("Bash", "PowerShell"):
+                        reads[c["id"]] = shell_reads(str(args.get("command", "")), cwd, root)
                 continue
+            for c in content:
+                if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("is_error"):
+                    reads.pop(c.get("tool_use_id"), None)
+                    failed.add(c.get("tool_use_id"))
             if isinstance(content, str):
                 text = content
             else:
                 text = " ".join(c.get("text", "") for c in content if isinstance(c, dict) and c.get("type") == "text")
             if text.strip() and not ev.get("isMeta") and not ev.get("isCompactSummary") and not text.startswith("<local-command"):
                 s["prompts"] += 1
-                s["closes"] += "<command-name>/mimi-close" in text
+                closing = "<command-name>/mimi-close" in text
+                s["closes"] += closing
     for u in usage.values():
         s["input"] += u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
         s["cached"] += u.get("cache_read_input_tokens", 0)
@@ -245,18 +507,18 @@ def session(path: Path, root: Path) -> dict:
         s["searches"] += t.get("name") in ("Grep", "Glob") or (t.get("name") == "Bash" and bool(SEARCH_CMD.search(cmd)))
         s["init"] |= "memlayer.py" in cmd and " init" in cmd
         s["closes"] += t.get("name") == "Skill" and args.get("skill") == "mimi-close"
-        if t.get("name") == "Read" and args.get("file_path"):
-            try:
-                rel = (root / args["file_path"]).resolve().relative_to(root).as_posix()
-            except (ValueError, OSError):
-                continue
-            if rel in (ISSUES, DECISIONS) or rel.startswith(f"{DIR}/memory/"):
-                s["reads"][rel] += 1
+    for sub in subs:
+        calls = [bool(sub in worked) for _, worked, _ in steps]
+        seen = next((i for i, (tool, _, read_) in enumerate(steps) if sub in read_ and tool not in failed), None)
+        if sum(calls) >= MIN_SUB_CALLS:
+            s["subs"][sub] = None if seen is None else sum(calls[:seen])
+    s["reads"].update(rel for found in reads.values() for rel in found)
     return s
 
 
 def sessions(root: Path) -> list[dict]:
-    found = [session(p, root) for p in sorted(transcript_dir(root).glob("*.jsonl"))]
+    subs = sub_projects(root)
+    found = [session(p, root, subs) for p in sorted(transcript_dir(root).glob("*.jsonl"))]
     found = [s for s in found if s["start"] and s["prompts"]]
     for s in found:
         s["start"] = datetime.fromisoformat(s["start"]).astimezone()
@@ -324,16 +586,23 @@ def stats(root: Path) -> str:
         rows = [("input tokens", "input"), ("tool calls", "tools"), ("searches", "searches")]
         out += ["", "  median per prompt     before     after"]
         out += [f"  {label:<18}{per_prompt(before, k):>10,.1f}{per_prompt(after, k):>10,.1f}" for label, k in rows]
-        saved = (per_prompt(before, "input") - per_prompt(after, "input")) * total(after, "prompts")
-        out.append(f"  estimated input tokens saved: {saved:,.0f} (median difference x prompts since adoption;"
-                   " different tasks, so a trend, not a measurement)")
+        out.append("  different tasks before and after, so a trend, not a saving")
     else:
         out.append(f"  before/after comparison needs {MIN_SESSIONS} sessions on each side, have {len(before)} before and {len(after)} after")
     reads = sum((s["reads"] for s in after), Counter())
     opened = sum(bool(s["reads"]) for s in after)
     out += ["", "Memory use since adoption", f"  sessions that opened a memory file: {opened} of {len(after)}"]
+    if reads[SEARCHED]:
+        out.append(f"  {SEARCHED:<35} {reads[SEARCHED]}x")
     for rel in readable:
-        out.append(f"  {rel:<35} {f'read {reads[rel]}x' if reads[rel] else 'never read' + (', empty' if rel in empty else '')}")
+        out.append(f"  {rel:<35} {f'read {reads[rel]}x' if reads[rel] else 'no read found' + (', empty' if rel in empty else '')}")
+    if used := [(sub, n) for s in after for sub, n in s["subs"].items()]:
+        out += ["", "Sub-project memory, in sessions started here"]
+        for sub in sorted({sub for sub, _ in used}):
+            counts = [n for name, n in used if name == sub]
+            late = sorted(n for n in counts if n and n > 1)
+            out.append(f"  {sub + '/':<35} {len(counts)} sessions: {sum(n is not None and n < 2 for n in counts)} in time, "
+                       f"{len(late)} late{f' (after {late} calls)' if late else ''}, {counts.count(None)} not seen")
     return "\n".join(out)
 
 
@@ -382,12 +651,12 @@ def selftest() -> None:
         assert check(root) == [f"{STATE}: contains git conflict markers"], check(root)
         (root / STATE).write_text("# State\n## Last session\nBranch: main\nStopped at: done\n\nLast updated: 2026-10-05\n", encoding="utf-8")
         assert check(root) == [f"{STATE}: Last session handoff lacks Uncommitted:, Tried, failed:, Resume with:; rewrite it with mimi-close"], check(root)
-        (root / STATE).write_text("# State\n", encoding="utf-8")
+        (root / STATE).write_text("# State\nGoal: x\n", encoding="utf-8")
         (root / "CLAUDE.md").write_text("# Mine\n", encoding="utf-8")
-        assert check(root) == [f"CLAUDE.md: does not import {MAP}, so memory never loads; run init"], check(root)
+        assert check(root) == [f"CLAUDE.md: does not import {MAP}, so memory never loads; run init (init --local keeps the import out of git)"], check(root)
         init(root)
         (root / "AGENTS.md").write_text("# Agents\n", encoding="utf-8")
-        assert check(root) == [f"AGENTS.md: does not import {MAP}, so memory never loads; run init"], check(root)
+        assert check(root) == [f"AGENTS.md: does not import {MAP}, so memory never loads; run init (init --local keeps the import out of git)"], check(root)
         assert init(root) == [f"added the {MAP} import to AGENTS.md"] and check(root) == [], check(root)
         with tempfile.TemporaryDirectory() as fresh:
             new = Path(fresh)
@@ -414,9 +683,9 @@ def selftest() -> None:
             ]
             read_mem = {"type": "tool_use", "id": "t3", "name": "Read", "input": {"file_path": str(root / "mimi/memory/external.md")}}
             b = [
+                {"type": "assistant", "message": {"id": "m2", "usage": usage, "content": [read_mem]}},
                 {"type": "user", "timestamp": "2026-01-02T00:00:00Z", "message": {"content": "<command-name>/mimi-close</command-name>"}},
                 {"type": "user", "message": {"content": "<local-command-stdout>x</local-command-stdout>"}},
-                {"type": "assistant", "message": {"id": "m2", "usage": usage, "content": [read_mem]}},
                 {"type": "user", "message": {"content": [{"type": "tool_result", "content": "..."}]}},
                 {"type": "user", "isSidechain": True, "message": {"content": "subagent prompt"}},
             ]
@@ -440,20 +709,25 @@ def selftest() -> None:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    usage = "usage: memlayer.py init [dir] | index [dir] | check [dir] | stats [dir] | selftest"
-    if len(sys.argv) < 2 or sys.argv[1] not in ("init", "index", "check", "stats", "selftest"):
+    usage = "usage: memlayer.py init [--local] [dir] | profile | index [dir] | check [dir] | stats [dir] | selftest"
+    if len(sys.argv) < 2 or sys.argv[1] not in ("init", "profile", "index", "check", "stats", "selftest"):
         print(usage)
         return 2
     if sys.argv[1] == "selftest":
         selftest()
         return 0
-    root = Path(sys.argv[2] if len(sys.argv) > 2 else ".").resolve()
+    if sys.argv[1] == "profile":
+        print("\n".join(profile()) or "profile already set up, nothing to do")
+        return 0
+    local = sys.argv[1] == "init" and "--local" in sys.argv
+    args = [a for a in sys.argv[2:] if not (local and a == "--local")]
+    root = Path(args[0] if args else ".").resolve()
     if not root.is_dir():
         print(f"error: {root} is not a directory")
         return 2
     try:
         if sys.argv[1] == "init":
-            print("\n".join(init(root)) or "already initialised, nothing to do")
+            print("\n".join(init(root, local)) or "already initialised, nothing to do")
             return 0
         if sys.argv[1] == "index":
             result = index(root)

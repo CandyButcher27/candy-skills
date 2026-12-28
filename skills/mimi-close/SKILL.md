@@ -28,6 +28,8 @@ Collect candidates from three sources:
   server, database, deploy, credentials, people). Numbers measured, with sample size. Traps hit.
   Corrections to anything memory already says.
 - **Git:** `git status --short`, `git diff --stat`, and `git log --oneline` for this session's commits.
+- **The last handoff:** the `Tried, failed:` entries already in `mimi/STATE.md`. Step 5 overwrites them, so any that
+  could trap a later session must move first.
 - **Memory as it stands:** `mimi/STATE.md`, and the files the work touched, found through the
   `mimi/MIMI.md` index.
 
@@ -60,6 +62,9 @@ a correct outcome.
 | A bug found or fixed | `mimi/ISSUES.md` | Append in the file's existing entry format. With none, use `## ISS-<n> — <title>` with `Symptom:` (exact text), `Cause:`, `Fix:` (commit hash, or `uncommitted: <files>`), `Test:`, `Status:` |
 | A choice someone could argue again | `mimi/decisions.md` | Next `DEC-<n>`: `Why:`, `Rejected:`, `Reverse if:`, `Date:`. If it replaces an older entry, mark that one `Superseded by DEC-<n>` and leave its reasoning intact |
 | A correction to something memory already says | Wherever the old value lives | Grep every memory file for the old value and fix it in place, in all of them. Never add the new value beside the old one |
+| An approach that was tried and failed, and that a later session could try again | `mimi/memory/<topic>.md`, or `Rejected:` of the decision it belongs to | Under a `##` heading that names the approach: what was tried, the exact result, why it cannot work, and what would change that. A slip that was fixed on the spot is not a dead end |
+| How the user works in every project, in their own words (tools, where heavy jobs run, when to push) | `~/.mimi/PROFILE.md`, if it exists | One line ending in `(told <date>)`. No project facts, client names, secrets or guesses. Unsure whether it holds everywhere: ask in the report. If the file does not exist, say in the report that `memlayer.py profile` creates it |
+| A rule for this project: the user corrected you, or a command or habit that almost every task needs and the code does not show | `CLAUDE.md`, above mimi's block | One line that says what to do and why in a few words. First read `PROJECT_RULES.md` next to `$ML` and put the line through its test. If a lint rule, type or test can enforce it, propose that in the report and leave the line out. Change a line that is now wrong in place |
 | An external fact, a measurement, a trap, a non-obvious why | `mimi/memory/<topic>.md` | Under its own `##` heading, named the way a future task would describe it (error text, library, table, command), not by topic. Cite a commit, issue ID, command, or date with sample size. Set `Last verified:` to today only if this session actually checked the file's facts; otherwise leave the date |
 
 - Pick the existing memory file whose index line fits. Create a new `mimi/memory/<topic>.md` only when
@@ -90,12 +95,12 @@ Rewrite it entirely, keeping the header comment under `# State`. Do not append.
 - `Last updated:` today.
 - `## Last session (<today>)`, about 10 lines, rewritten every time:
   - `Branch:` the current branch.
-  - `Uncommitted:` the project files from `git status --short`, run now, or `none`. `mimi/` is git-ignored
-    by default, so it does not appear there.
+  - `Uncommitted:` the project files from `git status --short`, run now, or `none`. If `mimi/.gitignore` exists,
+    `mimi/` is git-ignored and does not appear there; if it is gone, `mimi/` is shared through git.
   - `Stopped at:` the task in one line: which steps are done and which step is next.
   - `Tried, failed:` approaches that were actually tried this session, or that the user said were
-    tried, each with the reason. These are the only record of dead ends, so never drop one the user
-    mentioned. Write `none` if there were none.
+    tried, each with the reason, for the unfinished task only. Never drop one the user mentioned. One that
+    outlives the task was filed in step 3: name its file here. Write `none` if there were none.
   - `Resume with:` the first concrete action for the next session, such as a command or a file to
     open.
 
@@ -113,7 +118,8 @@ Then run `python "$ML" check .`, fix every line it prints, and run it again unti
 - For each fact written, grep a distinctive phrase from it across `mimi/`. It must appear in one memory
   file, plus at most its `mimi/MIMI.md` index line. Merge any duplicate.
 - For each correction, grep the old value and confirm it no longer appears as current.
-- Confirm `mimi/STATE.md` holds no finished work.
+- Confirm `mimi/STATE.md` holds no finished work, and that every `Tried, failed:` entry it held before is still there,
+  is filed in memory, or belonged to a task that is done and cannot come back.
 
 ## 7. Report and stop
 
@@ -123,6 +129,6 @@ Tell the user:
 - **Dropped:** each candidate left out, and why (derivable, narration, nothing checkable).
 - **Questions:** facts that need a source before they can be recorded.
 - **Check:** the final output of `check`.
-Do not commit unless the user asks. `mimi/` is git-ignored by default. If the user deleted
-`mimi/.gitignore` to share memory and asks for a commit, name the project facts in the message, never the
+Do not commit unless the user asks. Check whether `mimi/.gitignore` exists and report what you find: ignored,
+or shared through git. If it is gone and the user asks for a commit, name the project facts in the message, never the
 memory file names.

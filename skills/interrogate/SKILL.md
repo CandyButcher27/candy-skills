@@ -16,12 +16,7 @@ The scope is what the user names, else the branch diff from its merge base throu
 
 Different models find different bugs, so spread over models before you add a second agent of one model.
 
-| Size | Adversaries |
-|---|---|
-| One fix, or under about 60 changed lines | one: sol, or Claude Opus when Codex wrote the code |
-| Normal | two, of different makers: sol and Claude Opus |
-| Money, login or data that cannot come back, in a large change | three: astra, sol, Claude Opus |
-| "Deep", or before a release | six: astra, sol, luna, and Claude Opus, Sonnet, Haiku |
+How many: the reviewer table in `../check/SKILL.md`, by the `risk` that `check.py change` prints. When the user asks for this skill, at least one, also at `low`. A design or plan has no diff: one, or three when it decides about money, logins or stored data.
 
 One adversary with this brief found all 8 planted bugs in a small shop. More of them mostly find the same bugs again, and small complaints beside them.
 
@@ -31,7 +26,7 @@ Start the Codex ones together, in the background:
 python "${CLAUDE_SKILL_DIR}/../check/check.py" interrogate <repo> --intent "<intent>" [--base <ref>] [--models sol,astra]
 ```
 
-Start each Claude one with the Agent tool: `general-purpose`, `isolation: "worktree"`, a named model, and the text of `brief.md` with the intent and the scope filled in. When Codex is above 90% of a limit, a Claude agent takes its place: a change never goes without an adversary because one limit is used up. Say so in the report. Keep at least two vendors where you can.
+Start each Claude one with the Agent tool: `general-purpose`, `isolation: "worktree"`, a named model, and the text of `brief.md` with the intent and the scope filled in. When the script stops because of a Codex limit, a Claude agent takes its place: a change never goes without an adversary because one limit is used up. Say so in the report. With three or more, keep two vendors where you can.
 
 For a design or a plan, use only the Claude agents, with the plan as the scope. They must prototype or probe the current code.
 

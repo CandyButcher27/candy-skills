@@ -1,6 +1,6 @@
 ---
 name: check
-description: Testing layer. Picks the right check for the situation and runs it - a finished change before a push, a risky small diff, a bug report, rules that must always hold, a daily read of unread code. Use for "/check", "check this before I push", "is this safe to push", "find bugs in this", "test this properly", "is this finished", "doubt this decision", or "what could this break".
+description: Testing layer. Picks the right check for the situation and runs it - a finished change before a push, a risky small diff, a bug report, rules that must always hold, a daily read of unread code. Use for "/check", "check this before I push", "is this safe to push", "find bugs in this", "test this properly", "is this finished", "doubt this decision", "adversarial review", "get a second opinion", or "what could this break".
 ---
 
 # Check
@@ -12,7 +12,7 @@ You choose the check. Take the first row that fits and read only that skill's fi
 | Something is broken: an error, a failing test, a wrong result, a client report | `../fix-bug/SKILL.md` |
 | A finished change, before a push | the steps under **Before a push** |
 | "What could this break", or a small diff in shared code | `../blast-radius/SKILL.md` |
-| "Tear this apart", or a design or plan to challenge | `../interrogate/SKILL.md` |
+| "Tear this apart", "adversarial review", a second opinion, or a design or plan to challenge | `../interrogate/SKILL.md` |
 | A decision that is expensive to get wrong: money, logins, data that cannot come back, a migration | `doubt.md`, before you build on it |
 | "Is it finished?", or the last task of a product is done | `../kickoff/finished.md`, line by line, in the real app |
 | Logic where every input or order of actions matters: parsing, scoring, permissions, money, sessions, concurrency | `../prove/SKILL.md` |
@@ -37,13 +37,15 @@ python "$C" change <repo> [base]
    - `none`: read the diff for a wrong setting or link. Done.
    - `small`: read the diff and its callers. For each reason it names, do `blast-radius` on that one point.
    - `large`: `interrogate`. Meanwhile use the real program the way a user does and compare it with `docs/spec.md`, `docs/PRODUCT.md` or the request.
-   The `risk` decides who reviews:
+   The `risk` decides who reviews. `interrogate` uses this table too:
 
    | `risk` | Reviewer |
    |---|---|
    | `low` | You, once. No agent |
    | `medium` | One, of another model than the one that wrote it, at medium effort |
    | `high`: logins, money, stored data, removed code | The strongest model that did not write it, at high effort, and the security check |
+   | `high` and `large` | Three: astra, sol and Claude Opus, and the security check |
+   | "Deep", or before a release | Six: astra, sol, luna, and Claude Opus, Sonnet and Haiku |
 
    `"screen": true`: also open the page and look, at a wide and a narrow size. A script guesses the risk from words and file names. When you know better, go up, never down.
 4. **Security.** When it prints `"secure": true`, also run `python "$C" secure <repo> [base]` in the background, even for one line. It is Cloudflare's diff review with one agent. "Not a pass" means not checked.

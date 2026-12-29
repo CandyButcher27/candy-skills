@@ -54,8 +54,10 @@ half-finished one as if its agent had just reported, and go on from there.
    report at the end.
 2. **Worktree** from the current work branch: `git worktree add -b agent/<name> <path> <work-branch>`. Point the check at the worktree
    (`PYTHONPATH` or the like), or another copy of the package gets tested.
-   Agents in the sandbox have no network: `agents.sh` runs `uv sync` by itself, but install other packages (`npm ci`) and add new
-   dependencies before you dispatch. For a Claude subagent, name this path in its prompt.
+   **Make it able to run** before you dispatch: `bash "${CLAUDE_SKILL_DIR}/ready.sh" <path> [command that proves it starts]`. A new worktree has
+   no packages and no settings file, and an agent that cannot start the app hands over work it never ran. The script installs from the
+   lock files and makes `.env` from the example file. It never copies the real `.env`: Codex would read it. Agents in the sandbox have no
+   network, so add new dependencies before you dispatch too. For a Claude subagent, name this path in its prompt.
 3. **Dispatch** in the background, one output file per job, and wait for the finish notices. Several agents on the same task only when
    the approach is really open.
 4. **Verify it yourself.** Read the diff, run its check and the hidden checks. The agent's report covers only what it was allowed to run.

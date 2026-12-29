@@ -15,7 +15,12 @@ S="${CLAUDE_SKILL_DIR}/agents.sh"
 bash "$S" implement <worktree> <spec.md> <out-prefix> [effort=medium] [model=gpt-6.3-astra]
 bash "$S" review <worktree> <base> <question.md> <out-file> [effort=high] [model=gpt-6.3-astra]
 bash "$S" usage
+bash "${CLAUDE_SKILL_DIR}/mark.sh" "<task>" <build | checks pass|fail | review pass|fail | done | stopped>
 ```
+
+`mark.sh` notes where a task stands, so that the user can follow it on `obs board`. Call it at the moment each thing happens, with the same task
+name every time (`T2 Checkout`): `build` when an agent starts, also for a fix round; `checks` after your own run of its check and the hidden
+ones; `review` after you judged the findings; `done` or `stopped` at the end. Name the review of the combined diff `All tasks together`.
 
 ## Who does what
 

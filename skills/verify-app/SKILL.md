@@ -32,6 +32,18 @@ End the features part with this rule, so that it reaches every agent that opens 
 
 Test accounts and test data only. No real passwords in the file.
 
+### Practice mode, when the app calls something paid, slow or live
+
+Agents stop testing when each run costs money. Give the app a second way to run, on saved answers:
+
+- **One switch**, such as `PRACTICE=1`, read at the one place where the app talks to that service. Off by default. In practice mode a call without a saved answer fails with a clear message. It never falls through to the real service.
+- **Saved answers** come from real calls, kept in the repository's test data. Make few, and take out keys, names and personal data. Include an empty answer, an error and a slow one: real runs seldom show them.
+- **The screen says so** ("practice data"), so that nobody takes it for a real result. It must be impossible to switch on in production.
+- **Prove it:** run one feature in practice mode with the key removed. It works, and the bill does not move.
+- **One real run at the end** of a piece of work, because saved answers grow old. When it differs from the saved answer, save the new one.
+
+An app that already has test doubles or a provider's own test mode: use those and add nothing.
+
 ## 3. Prove the skill
 
 Follow its own text once from start to end: launch, doctor, one feature, evidence, cleanup. The evidence must still be there afterwards. A skill that never ran is a draft. Put anything heavy on GitHub Actions.

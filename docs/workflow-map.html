@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candy-skills workflow map</title>
+<meta name="claude:search" content="An interactive map of the candy-skills plugin, drawn as a jawbreaker cut open: ten rings for ten layers, with every skill and agent as a wrapped sweet. Pick a kind of task to see the order the skills run in, or pick one skill to see what it calls. Below the map: what each part solves, test results, and how to install it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Zilla+Slab:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--ground:light-dark(#FFC928,#1B1420);--ink:light-dark(#1B1420,#FFF3D6);--paper:light-dark(#FFF8E7,#2A1F33);--line:light-dark(#1B1420,#5B4A68);--hot:light-dark(#C40032,#FF8FA6);--pick:light-dark(#1B1420,#FFC928);--onpick:light-dark(#FFC928,#1B1420);--blue:light-dark(#1D4ED8,#20307A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.5 "Zilla Slab",Rockwell,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Caprasimo,"Cooper Black",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{margin:0}a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+header.wrap{padding-block:44px 24px}header p{max-width:62ch;margin-top:12px;font-size:19px}
+.map{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:36px;align-items:start;padding-bottom:56px}
+#ball{display:block;width:100%;aspect-ratio:1}
+#ball .sweet{cursor:pointer}#ball .sweet:focus{outline:none}
+#ball .sweet:focus-visible .body{stroke:#1D4ED8;stroke-width:4}
+button{font:inherit;color:inherit;cursor:pointer}
+.flows{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 26px}
+.flows button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:22px;background:var(--paper);font-weight:500}
+.flows button[aria-pressed=true]{background:var(--pick);color:var(--onpick);border-color:var(--pick)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#info{background:var(--paper);border-radius:20px;padding:22px 24px;min-height:330px}
+#info p{margin-top:8px}#info ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+#info li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center}
+#info li::before{content:counter(s);font-family:Caprasimo,Georgia,serif;font-size:19px;line-height:1.3}
+#info li button,.near button{background:none;border:0;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-align:start}
+.near{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px}.near button{min-height:44px}
+.lab{font-weight:700;margin-top:14px!important}
+.all{margin-top:20px}.all summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.all summary::before{content:"+";width:20px}.all[open] summary::before{content:"\2212"}
+.all div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 12px;padding:6px 0;align-items:baseline}
+.all button{background:none;border:0;padding:6px 14px 6px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.band{padding:64px 0}
+.red{background:#C40032;color:#FFF8E7}.cream{background:var(--paper)}.blue{background:var(--blue);color:#FFF8E7}
+.lead{max-width:64ch;margin-top:12px}
+.pair{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,1fr);gap:6px 32px;padding:20px 0;border-top:2px solid color-mix(in srgb,currentColor 35%,transparent)}
+.pair:first-child{border-top:0;font-weight:700;padding:28px 0 8px}
+.pair h3{font-size:21px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px 56px;margin-top:32px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;padding:6px 0}
+.bar span{display:block;height:34px;background:#FF7A00;color:#1B1420;border-radius:0 17px 17px 0;padding:0 14px;line-height:34px;font-weight:700;text-align:end;white-space:nowrap}
+.bar.best span{background:#3DBB6C}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{text-align:start;padding:9px 12px 9px 0;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);vertical-align:top}
+thead th{border-top:0}
+.note{font-size:15px;margin-top:12px;max-width:62ch}
+.todo{margin:24px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 44px}
+.todo p{margin-top:6px}
+footer.wrap{padding-block:0 56px}
+@media(max-width:900px){.map{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}.pair:first-child{display:none}.pair p::before{content:attr(data-l) ": ";font-weight:700}.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr)}table{font-size:15px}.band{padding:48px 0}}
+@media(prefers-reduced-motion:no-preference){#ball path.link{animation:draw .5s ease-out both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>Ten layers, one plugin</h1>
+<p>Each ring is a layer of your workflow and each sweet is a skill or an agent. Pick what you want to do and follow the numbers, or tap a sweet to see what it calls.</p>
+</header>
+<main>
+<section class="wrap map" aria-label="Workflow map">
+<svg id="ball" viewBox="0 0 760 760" role="group" aria-label="Ten rings with the skills of each layer"></svg>
+<div>
+<div class="flows" id="flows"></div>
+<div id="info" aria-live="polite"></div>
+<details class="all"><summary>All skills by layer</summary><section id="all"></section></details>
+</div>
+</section>
+
+<section class="band red"><div class="wrap">
+<h2>What it solves</h2>
+<div id="pairs"></div>
+</div></section>
+
+<section class="band cream"><div class="wrap">
+<h2>What the tests showed</h2>
+<p class="lead">Measured on 29 December 2026 on real projects. The samples are small, so read them as a hint.</p>
+<div class="two">
+<div><h3>Terse style prompts did not save money</h3>
+<p>Average cost of one short task on Sonnet at API prices, 90 runs. Every run gave a correct answer.</p>
+<div id="cost" style="margin-top:14px"></div>
+<p class="note">caveman and ponytail are two popular plugins that ask for short answers and small changes. The current versions are 17% cheaper than the older ones tested. For these short tasks no style prompt at all was the cheapest.</p></div>
+<div><h3>The testing layer against one large skill</h3>
+<p id="vtext"></p>
+<table id="vera"></table>
+<p class="note" id="vnote"></p></div>
+</div></div></section>
+
+
+<section class="band"><div class="wrap">
+<h2>Get it</h2>
+<p class="lead">Free and open source, for Claude Code. Type these two lines in it. If you already have your own setup, type /move-in afterwards: it shows a plan and makes a backup first.</p>
+<p><code>/plugin marketplace add CandyButcher27/candy-skills</code></p>
+<p><code>/plugin install candy-skills@candy-skills</code></p>
+<p><a href="https://github.com/CandyButcher27/candy-skills" style="color:inherit">candy-skills on GitHub</a></p>
+</div></section>
+</main>
+<footer class="wrap"><p>Made on 29 December 2026 with the frontend layer of this plugin, version 1.6.1.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const L=[['Memory','#E4003A'],['Kickoff','#FFF8E7'],['Orchestrate','#FF7A00'],['Search','#0A7F6B'],['Testing','#FFF8E7'],['Security','#1D4ED8'],['Frontend','#F58FB8'],['README','#FFF8E7'],['Observability','#6A1B4D'],['Update','#3DBB6C']];
+// name, layer, angle, what it does, note
+const S=[
+['mimi',0,45,'Sets up a project\u2019s memory folder and checks it for wrong or dead lines.',''],
+['mimi-start',0,315,'Runs once in a new project. Writes the memory and a short CLAUDE.md made for that project.',''],
+['mimi-close',0,135,'Ends a session: writes down what was learned, and turns your corrections into project rules.',''],
+['mimi-logging',0,225,'Shows what the memory costs and saves in a project.',''],
+['kickoff',1,0,'Finds out what you really want, looks at similar projects, and writes the plan before any code. Each outside tool gets one real call first. It also writes down what you care about, for later agents.',''],
+['orchestrate',2,75,'Splits agreed work between Claude, Codex, Gemini and Copilot. Each copy of the project is made able to run first, and a different model reviews each part that carries a risk. Tests that were made easier to pass go back.',''],
+['good-night',2,292,'Works through the night until the goal is reached. Asks everything before it starts. It runs only when you type it.',''],
+['scrappy',3,205,'Looks things up on the web and social platforms without filling the main chat.',''],
+['scout',3,160,'Agent. Reads the raw pages and returns a short digest with links.',''],
+['check',4,110,'The front door for testing. A script measures the change and picks how deep to look. It also gives second opinions, doubts big decisions, and goes through a list of what \u201cfinished\u201d means.',''],
+['fix-bug',4,250,'Tries a bug report in the real app first: still broken, already fixed, or cannot be repeated. Then it finds the cause, fixes it, and proves the fix.',''],
+['interrogate',4,25,'A different model tries to break the change: one for a normal change, three for a large and risky one, six before a release. Every bug needs a script that shows it.',''],
+['blast-radius',4,60,'Lists everything that a change can reach and could break.',''],
+['prove',4,140,'Collects evidence that a claim is true, such as \u201cit is faster\u201d.',''],
+['verify-app',4,205,'Teaches agents how to start your app and use it like a person. It keeps a map of the main features, and sets up a free practice mode for apps that call paid services. With that, they may merge their own pull requests under strict conditions.',''],
+['no-comments',4,226,'Removes comments by making the names and types say the same.',''],
+['debugger',4,285,'Agent. Finds the root cause of a hard bug and changes nothing.',''],
+['patcher',4,325,'Agent. Fixes one proven bug, with its proof as the test.',''],
+['security-audit',5,352,'Cloudflare\u2019s audit skill: a whole repository, or one change.',''],
+['security-checks',5,268,'Three scans on GitHub for each push: leaked keys, packages with known holes, common code mistakes.',''],
+['frontend',6,240,'Design layer for any screen: direction, build, motion, and a check in a real browser. For a new look it shows four rough versions first, and you lock one. Pages for others get a second round with a picky fresh critic.',''],
+['pixi',6,207,'Landing pages and marketing sites only. Four feels, one file to load for each.',''],
+['pixi-builder',6,150,'Agent. Builds a landing page with the pixi method.',''],
+['readme',7,90,'Writes a README with a drawn banner, and a script checks its links, length and wording.',''],
+['obs',8,300,'Stores time, failures, retries and tokens for each agent, and names the worst ones.',''],
+['month',8,48,'Makes a private page about your last 30 days: what went well, what slowed the work and why, and what Claude suggests. You run it when you like.',''],
+['tune-up',9,120,'Looks for old tools, unused skills and long prompts. Scans a stranger\u2019s skill before you install it, finds what you keep correcting, tests whether a rule helps, and runs a weekly cleaning.',''],
+['move-in',9,235,'Brings an older setup over to this one: reads it, shows a plan, makes a backup, then moves.','']
+].map(([n,l,a,d,u])=>{const r=356-32*l,t=a*Math.PI/180;return{n,l,d,u,x:380+r*Math.sin(t),y:380-r*Math.cos(t)}});
+const by=Object.fromEntries(S.map(s=>[s.n,s]));
+const E={month:['obs','tune-up'],'mimi-start':['mimi'],'mimi-close':['mimi'],'mimi-logging':['mimi'],kickoff:['mimi-start','scout','orchestrate','security-checks'],orchestrate:['kickoff'],'good-night':['kickoff','orchestrate','mimi-close'],scrappy:['scout'],check:['blast-radius','interrogate','security-audit','prove','verify-app','fix-bug','security-checks'],'fix-bug':['debugger','patcher','blast-radius','interrogate','mimi'],'blast-radius':['interrogate'],frontend:['pixi'],pixi:['frontend','scrappy'],'pixi-builder':['pixi'],readme:['frontend'],obs:['tune-up'],'tune-up':['obs','scout','security-checks'],'move-in':['mimi-start','tune-up']};
+const F=[
+['Start a project','From an idea to working code.',[['mimi-start','gives the project a memory'],['kickoff','agrees with you what to build'],['scout','looks at similar projects'],['orchestrate','splits and builds it'],['check','tests the result'],['mimi-close','writes down what was learned']]],
+['Fix a bug','No fix without a run that shows the bug.',[['fix-bug','makes the bug happen'],['debugger','finds the cause when it is unclear'],['patcher','fixes a proven finding'],['blast-radius','looks for the same mistake elsewhere'],['interrogate','attacks the fix when money or data is at risk'],['mimi','remembers cause and fix']]],
+['Push a change','The size and risk of the change decide the depth.',[['check','measures the change'],['blast-radius','finds what it can break'],['interrogate','another model tries to break it'],['security-audit','runs when it touches logins, input or data'],['fix-bug','repairs what was proven']]],
+['Build a page','One look of its own, checked in a browser.',[['frontend','sets the direction and builds'],['pixi','takes over for a landing page'],['scrappy','finds real reference sites'],['readme','shows it to the world']]],
+['Work overnight','You answer once, before it starts.',[['good-night','collects questions and permissions'],['kickoff','fixes the goal'],['orchestrate','builds with all your subscriptions'],['check','tests before every push'],['mimi-close','leaves the state for the morning']]],
+['Care for the setup','Once a week, or when something feels slow.',[['month','shows the last 30 days on one page'],['obs','names the slow and failing agents'],['tune-up','finds what is old or unused'],['scout','reads what changed in the tools']]]];
+let mode={flow:0};
+const el=(t,a,p,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;p.append(e);return e};
+function draw(){
+ const svg=$('ball'),small=svg.clientWidth<560,k=760/(svg.clientWidth||760);svg.textContent='';
+ L.forEach(([,c],i)=>el('circle',{cx:380,cy:380,r:372-32*i,fill:c},svg));el('circle',{cx:380,cy:380,r:52,fill:'#1B1420'},svg);
+ if(!small)L.forEach(([n,c],i)=>el('text',{x:380,y:384.5+356-32*i,'text-anchor':'middle','font-size':14,'font-weight':700,'font-family':'Zilla Slab,Rockwell,serif',fill:/E4003A|0A7F6B|1D4ED8|6A1B4D/.test(c)?'#FFF8E7':'#1B1420'},svg,n));
+ let path,on,num={};
+ if('flow'in mode){path=F[mode.flow][2].map(s=>s[0]);path.forEach((n,i)=>num[n]=i+1);on=new Set(path);path=path.slice(1).map((n,i)=>[path[i],n])}
+ else{const n=mode.skill;path=(E[n]||[]).map(m=>[n,m]);for(const f in E)if(E[f].includes(n)&&!(E[n]||[]).includes(f))path.push([f,n]);on=new Set([n,...path.flat()])}
+ for(const[a,b]of path){const p=by[a],q=by[b],mx=(p.x+q.x)/2,my=(p.y+q.y)/2,cx=mx+(380-mx)*.35-(q.y-p.y)*.12,cy=my+(380-my)*.35+(q.x-p.x)*.12,d=`M${p.x} ${p.y}Q${cx} ${cy} ${q.x} ${q.y}`;
+  for(const[c,w]of[['#FFF8E7',9],['#1B1420',4]])el('path',{d,class:'link',pathLength:1,'stroke-dasharray':1,fill:'none',stroke:c,'stroke-width':w*(small?1.5:1)},svg)}
+ for(const s of[...S].sort((a,b)=>on.has(a.n)-on.has(b.n))){
+  const hot=on.has(s.n),lab=!small||hot,fs=small?12.5*k:Math.max(13.5,13*k),t=(num[s.n]?num[s.n]+'  ':'')+s.n,w=lab?t.length*fs*.53+fs*1.2:18,h=lab?fs*1.75:18;
+  const x=Math.min(Math.max(s.x,w/2+h*.45),760-w/2-h*.45);
+  const g=el('g',{class:'sweet',role:'button',tabindex:0,'aria-label':s.n+', '+L[s.l][0],transform:`translate(${x} ${s.y})`},svg),fill=hot?'#1B1420':'#FFFDF6',ink=hot?'#FFC928':'#1B1420';
+  if(lab)for(const d of[-1,1])el('path',{d:`M${d*(w/2-3)} 0L${d*(w/2+h*.42)} ${-h*.42}L${d*(w/2+h*.28)} 0L${d*(w/2+h*.42)} ${h*.42}Z`,fill,stroke:hot?'#FFC928':'#1B1420','stroke-width':1.5},g);
+  el('rect',{class:'body',x:-w/2,y:-h/2,width:w,height:h,rx:h/2,fill,stroke:hot?'#FFC928':'#1B1420','stroke-width':1.5},g);
+  if(lab)el('text',{'text-anchor':'middle',y:fs*.34,'font-size':fs,'font-weight':700,fill:ink,'font-family':'Zilla Slab,Rockwell,serif','xml:space':'preserve'},g,t);
+  if(small)el('circle',{r:22*k,fill:'transparent'},g);
+  g.onclick=()=>pick(s.n);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(s.n)}}}
+}
+const link=n=>`<button type="button" data-s="${n}">${n}</button>`;
+function info(){
+ if('flow'in mode){const[t,d,p]=F[mode.flow];$('info').innerHTML=`<h2 style="font-size:28px">${t}</h2><p>${d}</p><ol>${p.map(([n,w])=>`<li><span>${link(n)} ${w}</span></li>`).join('')}</ol>`}
+ else{const s=by[mode.skill],to=E[s.n]||[],from=Object.keys(E).filter(f=>E[f].includes(s.n));$('info').innerHTML=`<h2 style="font-size:28px">${s.n}</h2><p>${s.d}</p>${s.u?`<p>${s.u}</p>`:''}${to.length?`<p class="lab">Can call</p><div class="near">${to.map(link).join('')}</div>`:''}${from.length?`<p class="lab">Called by</p><div class="near">${from.map(link).join('')}</div>`:''}`}
+ document.querySelectorAll('#flows button').forEach((b,i)=>b.setAttribute('aria-pressed',mode.flow===i))}
+const show=()=>{draw();info()};
+const pick=n=>{mode={skill:n};show()};
+$('flows').innerHTML=F.map(f=>`<button type="button">${f[0]}</button>`).join('');
+$('flows').onclick=e=>{const i=[...$('flows').children].indexOf(e.target.closest('button'));if(i>=0){mode={flow:i};show()}};
+$('info').onclick=$('all').onclick=e=>{const b=e.target.closest('[data-s]');if(b)pick(b.dataset.s)};
+$('all').innerHTML=L.map(([n],i)=>`<div><b>${n}</b><span>${S.filter(s=>s.l===i).map(s=>link(s.n)).join('')}</span></div>`).join('');
+
+const P=/*PAIRS*/[["Starting", "You ask for one thing and the agent builds another.", "The agent says your goal back in its own words. For a new project, kickoff asks in rounds and writes a plan that you approve before any code."], ["Finished", "“Done” means that it ran once.", "A list of what finished means: wrong input, a forgotten password, a phone, a fresh copy of the repository. Each line is checked in the real app or left out for a reason."], ["Memory", "Each session starts from zero.", "mimi keeps decisions, bugs and lessons for each project, and reports lines that went stale."], ["Testing", "Either every test there is, or none.", "A script measures the change and picks the depth. Another company’s model tries to break it, and a bug counts only with a run that shows it."], ["Big decisions", "One agent decides about money, logins or data, and sounds sure.", "A fresh agent gets the decision without the reasons and tries to break it, before anything is built on it."], ["Security", "Leaked keys and unsafe packages are found too late.", "Three scans on GitHub for each push, where you ask for them, and Cloudflare’s audit for risky changes."], ["Design", "Every page has the same generated look.", "A direction of its own, a check in a real browser, and a second round with a picky fresh critic for pages that others will see."], ["Foreign skills", "You install a skill from the internet and hope.", "tune-up scans it first: hidden instructions, scripts that send data out, changes to your settings."], ["Corrections", "You say the same thing again next week.", "tune-up finds the moments where you corrected an agent, in your own logs on your own machine, and proposes one lasting fix for each."], ["Upkeep", "Tools get old and rules pile up.", "It compares each source with its newest version, tests whether a rule really helps, and can clean one project a week through small pull requests."]]/*END*/;
+$('pairs').innerHTML='<div class="pair"><span></span><span>Without it</span><span>With it</span></div>'+P.map(([t,b,n])=>`<div class="pair"><h3>${t}</h3><p data-l="Without it">${b}</p><p data-l="With it">${n}</p></div>`).join('');
+const bars=(id,rows,max,f,best)=>$(id).innerHTML=rows.map(([n,v])=>`<div class="bar${n===best?' best':''}"><div>${n}</div><span style="width:${Math.max(24,v/max*100)}%">${f(v)}</span></div>`).join('');
+bars('cost',[['No style hooks',.462],['New ponytail only',.546],['New caveman only',.556],['Both, new',.657],['Both, old',.787]],.787,v=>'$'+v.toFixed(2),'No style hooks');
+const V=/*VERA*/{"t": "The same tasks for both: five real bugs and two finished changes, one run each. Both found as many bugs.", "rows": [["Bug 1", "fixed, 6.4 min, $1.40", "fixed, 5.9 min, $1.00"], ["Bug 2", "fixed, 2.6 min, $0.67", "fixed, 2.3 min, $0.72"], ["Bug 3", "fixed, 5.8 min, $0.98", "fixed, 3.8 min, $0.93"], ["Bug 4", "another fix than the hidden test wants", "another fix than the hidden test wants"], ["Bug 5", "hidden test fails", "hidden test fails"], ["Change with 3 known bugs", "10 bugs fixed, 6.5 min, $1.59", "9 bugs fixed, 17.7 min, $1.49"], ["Clean change", "nothing wrong claimed", "nothing wrong claimed"]], "n": "On single bugs the testing layer was a little slower and dearer. On the finished change it was much faster. In a separate test one reviewer from another company found all 8 bugs planted in a small shop."}/*END*/;
+$('vtext').textContent=V.t;$('vnote').textContent=V.n;
+$('vera').innerHTML='<thead><tr><th>Case</th><th>Testing layer</th><th>One large skill</th></tr></thead><tbody>'+V.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'</tbody>';
+info();let last=0;const ro=new ResizeObserver(()=>{const w=$('ball').clientWidth;if(w!==last){last=w;draw()}});ro.observe($('ball'));
+}
+</script>
+</body>
+</html>

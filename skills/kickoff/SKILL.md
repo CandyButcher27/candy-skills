@@ -81,6 +81,8 @@ Give 2 or 3 options in a few lines each, then one recommendation and what would 
 - **Company:** the same start. Add a separate service or a queue only for a need the user stated: load that one part has and the others do
   not, separate teams, isolation, or work that outlives a request. "It is for a company" is not such a need.
 
+**One real call before the plan depends on it.** For each outside service, package or model that the design needs: open its current documentation, take the current version, and make one real call that does what the plan needs, in a scratch folder. Memory about tools is often old: a package that "is not maintained" had a release last week. Look at what comes back, not only at "200". Write the result in the spec: version, date, the call, what surprised you. No key yet: say what the user must create and mark the service `(not tried)`; its call becomes the first task. Never sign up for anything yourself, and ask before a call that costs money.
+
 For hosting, database and login, name the product, its monthly cost at the expected size and its limit. Look prices up, do not recall them.
 
 ## 5. Approval

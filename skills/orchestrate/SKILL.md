@@ -66,6 +66,9 @@ half-finished one as if its agent had just reported, and go on from there.
 3. **Dispatch** in the background, one output file per job, and wait for the finish notices. Several agents on the same task only when
    the approach is really open.
 4. **Verify it yourself.** Read the diff, run its check and the hidden checks. The agent's report covers only what it was allowed to run.
+   Then `python "${CLAUDE_SKILL_DIR}/../check/exam.py" <worktree> <work-branch>`, before you commit: it lists tests that are gone, skipped or
+   check less, rewritten results and changed check settings. A test made easier without a reason in the spec goes back to the agent with
+   that line. The spec's rules say so in advance: "Do not weaken, skip or delete a test. If one is wrong, say so in the report."
 5. **Combine** one task at a time, as soon as it passes: commit in its worktree (one commit for each step if the diff holds several), merge into the work branch without squashing, run all checks, then the next. If the second of two
    merges breaks something, the fault is between them: fix it on the work branch. Later tasks start from the combined result.
    Then add `Status: done` under the task in `docs/tasks.md` on the work branch, so that another session can go on from here.

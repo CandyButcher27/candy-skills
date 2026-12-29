@@ -75,7 +75,11 @@ half-finished one as if its agent had just reported, and go on from there.
 
 ## 3. Review and finish
 
-1. **Review** the combined diff once, and a risky task (data loss, security, money, shared code) also alone, before it is merged. Tell the
+1. **Review** as much as the risk asks for. `python "${CLAUDE_SKILL_DIR}/../check/check.py" change <worktree> <work-branch>` prints `risk` and `screen`
+   for a task, before it is merged. `low`: your own reading in step 4 is enough. `medium`: it waits for the review of the combined diff. `high`
+   (logins, money, stored data, removed code): the strongest model that did not write it reviews this task alone, at high effort, with the
+   security check. `screen`: open the page and look. Go up when you know better, never down. The combined diff gets one review in any case,
+   except when every task is `low`. Tell the
    reviewer the goal and the losses already accepted. Ask for bugs only, each with an input, the wrong result and the smallest fix.
 2. **Check every finding before acting on it.** Reproduce the bug, or measure the fix alone. Then accept, change or reject it.
 3. **One fix round** from the best version so far, with the accepted findings and a floor for the numbers ("must stay at 0.83 or more").

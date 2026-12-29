@@ -37,6 +37,10 @@ You need Claude Code, Git and Python 3.11 or newer. The rest is optional and eac
 | Observability | `/obs`, `/month` | Success, retries, time, tokens and cost for each agent, stored and compared with last time. `/month` turns your last 30 days into one private page: what went well, what slowed the work and why, and what Claude suggests |
 | Upkeep | `/tune-up`, `/move-in` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read. Scans a stranger's skill before you install it, finds what you keep correcting, and tests whether a rule helps. `/move-in` brings an older setup over |
 
+[![The workflow map: ten rings for the ten layers, with every skill as a wrapped sweet](docs/workflow-map.png)](https://claude.ai/artifact/Jn7f4gkxTnmb8AHPmoG1ZL)
+
+[Open the interactive map](https://claude.ai/artifact/Jn7f4gkxTnmb8AHPmoG1ZL): pick a kind of task and see which skills run, in order. The same page is in [docs/workflow-map.html](docs/workflow-map.html), to open from a copy of this repository.
+
 Testing has more tools that load only when they are needed: `/interrogate`, `/blast-radius`, `/prove`, `/verify-app` and `/no-comments`.
 
 ## What it looks like
@@ -61,7 +65,7 @@ proofs/2_pagination.py   BUG: page sizes are [1, 1], expected [2, 1]
 
 ## Sized for a subscription
 
-The best public workflows assume a company's token budget. These skills keep the method and change the size: six different models instead of a hundred copies of one. A small change gets one adversary, a normal one two, a release six.
+The best public workflows assume a company's token budget. These skills keep the method and change the size: six different models instead of a hundred copies of one. A low-risk change gets no extra reviewer, a normal one gets one, a large and risky one three, a release six.
 
 Skills that you call by name add nothing to the context until you type them.
 

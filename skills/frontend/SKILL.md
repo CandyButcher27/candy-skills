@@ -15,6 +15,7 @@ One job for each file. Read only the ones your task needs. They are next to this
 | An animation, a transition, a hover or press state | `motion.md` |
 | "Review this", or your own page before you hand it over | `review.md` |
 | A new look to choose, or the second "no, not like that" | `variants.md` |
+| Many small corrections to a finished React page, or "that box there" | `point.md` |
 | A menu, dialog, tooltip, carousel, scroll effect or page transition | `web-platform.md`, before you write JavaScript for it |
 | One small change in an existing interface | none: match what is there, then **Check** |
 

@@ -1,6 +1,6 @@
 """Decides how deep to check, sends Codex finders, and remembers which code was read.
 
-check.py change <repo> [base]            what the change needs: none | small | large, and why
+check.py change <repo> [base]            how deep to check (none | small | large), the risk (low | medium | high), and why
 check.py look <repo> change [base]       finders read the changed files (astra)
 check.py look <repo> next [n]            finders read the n most risky batches not read yet (default 3)
 check.py look <repo> again [n]           second reading of the most risky third, by sol
@@ -40,6 +40,8 @@ DANGER = re.compile(r"(?<![a-z])(login|logout|auth\w*|oauth|sessions?|passwords?
 # not code, but it can break or open the running program
 SETUP = re.compile(r"(^|/)(dockerfile[^/]*|requirements[^/]*\.txt|procfile|\.env\.example)$|\.(html?|jinja2?|ya?ml|toml|ini|cfg|conf|json|lock)$", re.I)
 FILES, LINES = 12, 2500
+SCREEN = re.compile(r"\.(tsx|jsx|vue|svelte|astro|css|scss|html?|jinja2?)$", re.I)
+STORED = re.compile(r"(^|/)(migrations?|alembic)/|\.sql$|(^|/)schema\.", re.I)
 LOCK = threading.Lock()
 PYTHON = None  # set this when the interpreter is not in .venv of the project or its parent
 RISKY_FILES, RISKY_LINES = 6, 700  # a finder with less to read missed less
@@ -164,7 +166,12 @@ def change(repo, base):
     if setup:
         why.append("changes setup or pages: " + ", ".join(setup[:3]))
     level = "none" if not code and not gone and not tests and not setup else "large" if gone or len(lines) > 60 or why and len(lines) > 15 else "small"
-    return {"level": level, "why": why, "base": base, "secure": bool(danger or setup or gone), "code": code, "files": files, "new": new, "tests": tests, "lines": len(lines)}
+    stored = [f for f in files if STORED.search(f)]
+    if stored:
+        why.append("changes how data is stored: " + ", ".join(stored[:3]))
+    # in doubt the higher one: a needless review costs a few minutes, a missed bug costs a client
+    risk = "high" if danger or stored or gone else "medium" if level == "large" or why else "low"
+    return {"level": level, "risk": risk, "screen": any(SCREEN.search(f) for f in files), "why": why, "base": base, "secure": bool(danger or setup or gone), "code": code, "files": files, "new": new, "tests": tests, "lines": len(lines)}
 
 
 def used():

@@ -36,6 +36,19 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     (root / "render.yaml").write_text("a: 1")
     run("add", "render.yaml")
     assert "setup" in " ".join(check.change(check.Repo(root), "HEAD")["why"])
+    risk = lambda f, text: ((root / f).parent.mkdir(exist_ok=True), (root / f).write_text(text), check.change(check.Repo(root), "HEAD"))[2]
+    run("add", "-A")
+    run("commit", "-qm", "third")
+    r = risk("src/m9.py", "x = 9\n" * 30 + "y = 2\n")
+    assert r["risk"] == "high", "it removes a line that decided who may enter"
+    run("commit", "-qam", "fourth")
+    r = risk("src/m9.py", "x = 9\n" * 30 + "y = 3\n")
+    assert r["risk"] == "low" and not r["screen"], r
+    r = risk("src/page.css", "a{}")
+    run("add", "-A")
+    assert check.change(check.Repo(root), "HEAD")["screen"]
+    r = risk("migrations/1.sql", "alter table t add c int;")
+    assert r["risk"] == "high" and "stored" in " ".join(r["why"]), r
     copied = check.copy_of(check.Repo(root), Path(tmp) / "copy")
     assert (copied / "src/m9.py").exists() and not (copied / ".env").exists(), "a model never gets .env"
     assert check.NEVER.search(".env") and check.NEVER.search("a/b.db") and not check.NEVER.search("src/env.py")

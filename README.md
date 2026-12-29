@@ -30,7 +30,7 @@ You need Claude Code, Git and Python 3.11 or newer. The rest is optional and eac
 | Build | `/orchestrate`, `/good-night` | Work split between Claude, Codex, Gemini and Copilot in separate worktrees, reviewed by a model that did not write it. `/good-night` goes on until the goal is reached |
 | Memory | `/mimi-start`, `/mimi-close` | A `mimi/` folder with state, past bugs and decisions, and a short CLAUDE.md that is checked for dead paths |
 | Search | `/scrappy` | Web and social lookups that come back as ten lines with links, not as page dumps |
-| Testing | `/check`, `/fix-bug` | A router that picks the test your change needs. A finding counts only after a run proves it. A bug report is tried in the app before any code changes |
+| Testing | `/check`, `/fix-bug` | A router that picks the test your change needs. A finding counts only after a run proves it. A bug report is tried in the app before any code changes. A test that was made easier to pass is shown |
 | Security | `/security-audit`, `/security-checks` | Cloudflare's audit when you ask for it, and three scans on GitHub that run on every push: leaked keys, packages with known holes, common code mistakes |
 | Frontend | `/frontend`, `/pixi` | A design direction before code, then screenshots in two sizes and two themes with contrast, labels and overflow checked |
 | README | `/readme` | A banner made for the project, a text without filler, and a checker for dead links |

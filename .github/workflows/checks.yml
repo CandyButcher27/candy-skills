@@ -12,6 +12,7 @@ jobs:
           python-version: "3.12"
       - run: python skills/check/test_check.py
         working-directory: .
+      - run: python skills/check/test_exam.py
       - run: python skills/obs/test_obs.py
       - run: python skills/readme/test_check_readme.py
       - run: python skills/mimi/memlayer.py selftest

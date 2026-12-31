@@ -33,8 +33,8 @@ A skill does one job. There are 24. Type its name, or describe the job and Claud
 | Idea | [`/kickoff`](skills/kickoff/SKILL.md) | Asks what you really want, looks at similar projects, then writes a spec and a task list |
 | Build | [`/orchestrate`](skills/orchestrate/SKILL.md) | Splits agreed work between Claude, Codex, Gemini and Copilot. A model that did not write a part reviews it |
 |  | [`/good-night`](skills/good-night/SKILL.md) | Works without you until the agreed goal is reached |
-| Memory | [`/mimi-start`](skills/mimi-start/SKILL.md) | Gives a project a memory: state, past bugs, decisions, and a short CLAUDE.md |
-|  | [`/mimi-close`](skills/mimi-close/SKILL.md) | Ends a session by writing down what it learned |
+| Memory | [`/mimi-start`](skills/mimi-start/SKILL.md) | Gives a project a memory: state, past bugs, decisions, and a short CLAUDE.md. A folder with several projects gets one for each and a shared one |
+|  | [`/mimi-close`](skills/mimi-close/SKILL.md) | Ends a session by writing down what it learned, in the memory of the project it is about |
 |  | [`/mimi`](skills/mimi/SKILL.md) | Checks the memory for wrong lines and dead paths |
 |  | [`/mimi-logging`](skills/mimi-logging/SKILL.md) | Shows what the memory costs and saves |
 | Search | [`/scrappy`](skills/scrappy/SKILL.md) | Looks things up on the web and social sites, and brings back ten lines with links |

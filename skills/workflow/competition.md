@@ -11,7 +11,7 @@ in which most of the time went into changes too small to measure, while the larg
 | 2 | Something valid live | - | The simplest legal entry goes up first. It proves the path from build to score and starts the flow of real results |
 | 3 | Data | `../scrappy/SKILL.md` | Save every log from the first minute, with an alarm when nothing new arrives. The same evening, read **all** fields: scores, moves, thinking time, sizes. The best rivals show their method there. Look for past winners and papers |
 | 4 | What is exactly known | - | List the decisions whose result can be computed from the logs. Learn those before anything else |
-| 5 | Test bench | `../check/SKILL.md`, **Compare two versions** | Same cards or openings, both seats, many opponents: models fitted on real rivals first, then your old versions, then a few extreme ones (always all-in, always pass, illegal or giant moves). Scored with the contest's own formula. One scorecard, fixed before the first trial |
+| 5 | Test bench | `../check/SKILL.md`, **Compare two versions** | Same cards or openings, both seats, many opponents: models fitted on real rivals first, then your old versions, then a few extreme ones (always all-in, always pass, illegal or giant moves). Scored with the contest's own formula. One scorecard, fixed before the first trial, with strong and weak opponents apart. Take out luck (dealt cards, who starts) and opponent strength before you compare. **Trust the bench only when it ranks your old versions the way real matches did** |
 | 6 | Core | `../check/SKILL.md`, **Attack the core early** | Attack the base strategy as soon as it plays, while there is time to train again. Write down how much the attacker wins, and repeat after each new core |
 | 7 | Ideas | `../orchestrate/SKILL.md`, **When the parts are ideas to try** | List by size of the possible gain. Large and different before small and similar |
 | 8 | Each release | `../interrogate/SKILL.md`, then the bench | The reviewer comes before the long matches: they are wasted on a bug. Then the rules test, extreme inputs, the time limit on a slow machine, and proof that the packed file uses the new part and not a silent fallback |
@@ -25,9 +25,11 @@ Put these as clock times into the checklist at the start:
 - **First evening:** stages 1 to 5 done. If not, no tuning yet.
 - **At one third and two thirds of the time:** two fresh reviewers without your history ("what is the largest thing we have not tried?"), the attacker on the current core, and
   the question: *did anything since the last check beat the live version by more than its margin?* Twice no means: stop tuning, change the core.
-- **Every upload:** which effect is expected, and can the ladder show it? If not, it needs the bench, or a larger change. Every switch makes the rating uncertain again for
+- **Every upload:** write down the expected gain first and compare it with the real one later. Can the ladder show it? If not, it needs the bench, or a larger change. Every switch makes the rating uncertain again for
   many games, so few uploads beat many.
 - **Before the last hour:** the last upload is done, the active version is confirmed on the site, all logs are saved.
+
+A contest that announces a surprise rule: rehearse once before it, with an invented rule change, from reading it to a valid upload.
 
 ## Known mistakes
 

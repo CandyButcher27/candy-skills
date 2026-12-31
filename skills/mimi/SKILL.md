@@ -39,13 +39,13 @@ is missing.
   project, any number of times. `init --local` puts the import in `CLAUDE.local.md`, which git then ignores
   on this machine: use it for a repo that keeps personal tooling out. Only Claude Code reads that file.
 - `index` refreshes the index lines in `mimi/MIMI.md`, and a generated block between `mimi:auto` markers: the
-  rule to search all of memory, and every sub-project up to three folders down that has its own `mimi/`, and a link back to the shared memory above.
+  the search rule, a list of sub-projects up to three folders down with their own `mimi/`, and an import of shared memory when present.
 - `profile` creates `~/.mimi/PROFILE.md`, for habits that hold in every project, and imports it into the global
   instruction file of each installed agent. It edits files outside the project, so run it only when the
   user agrees.
 - `check` reports rot and exits 1 when it finds any:
   - files over their line cap
-  - more than 16 KB auto-loaded (instruction file + `MIMI.md` + `STATE.md`)
+  - more than 16 KB auto-loaded (instruction file + `MIMI.md` + `STATE.md` + any imported `SHARED.md`)
   - an instruction file that lost the import, or a map that lost `@STATE.md`
   - a missing `ISSUES.md` or `decisions.md`, or an empty `STATE.md`
   - a stale or broken index
@@ -87,6 +87,10 @@ Report the choice and reason in one or two lines, including any override.
 Keep shared `STATE.md` to one line per project pointing down, with its purpose and state in a few words.
 Only facts that hold for at least two projects or the next one of this kind belong up top.
 Everything about one project goes in its own memory. Never put a fact in both.
+
+Imports from outside the start folder do not load automatically. Each project gets the shared index
+and current state through the generated `mimi/SHARED.md`. After changing shared memory, run
+`python memlayer.py index "."` at the top to refresh every project.
 
 ## Index lines
 

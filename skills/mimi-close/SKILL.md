@@ -67,7 +67,7 @@ First pick the memory. Which project is this about?
 | Scope | Memory |
 |---|---|
 | One project | That project's `mimi/` |
-| Two or more projects, or the next one of this kind | The shared `mimi/`. Even inside one project, follow the map's link up and put facts for siblings there |
+| Two or more projects, or the next one of this kind | The shared `mimi/`. Inside a project, follow the path on the first line of `mimi/SHARED.md` and put facts for siblings there |
 
 Then pick the file below. Never copy a fact between levels. Only rules for all projects go in the top `CLAUDE.md`.
 
@@ -131,6 +131,7 @@ repeated.
 Remove anything finished. Stay within 60 lines. Only claim something works if it ran in this session.
 A plan the user gave for multi-step work stays in `Stopped at` and `Next 3` until it is done.
 
+After updating shared state, run `python "$ML" index .` again at the shared top to refresh the projects.
 Then run `python "$ML" check .`, fix every line it prints, and run it again until it prints
 `memory layer clean`.
 

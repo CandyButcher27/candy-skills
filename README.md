@@ -9,6 +9,8 @@ A coding agent writes code quickly and then forgets, guesses, and says "done" to
 [![Repository size](https://img.shields.io/github/repo-size/CandyButcher27/candy-skills)](https://github.com/CandyButcher27/candy-skills)
 [![Licence](https://img.shields.io/github/license/CandyButcher27/candy-skills)](LICENSE)
 
+**[Skills](#skills)** do one job each. **[Workflows](#workflows)** run a whole project with them.
+
 ## Install
 
 ```
@@ -22,34 +24,68 @@ Already have your own skills, agents and rules? Type `/move-in` first. It reads 
 
 You need Claude Code, Git and Python 3.11 or newer. The rest is optional and each skill says when it is missing: [uv](https://docs.astral.sh/uv/) for screenshots, the Codex and Gemini command line tools for second opinions, `gh` for GitHub, Node.js for the security review. It is developed on Windows with Git Bash.
 
-## In a Claude project or the cloud
+## Skills
 
-A plugin that you install on your computer stays on your computer. Threads of a project in the Claude app that run in the cloud do not see it. Two steps bring it there:
+A skill does one job. There are 25. Type its name, or describe the job and Claude picks one. Six start only when you type them: `/good-night`, `/tune-up`, `/interrogate`, `/blast-radius`, `/prove` and `/no-comments`.
 
-1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add**, then **Add marketplace**, enter `CandyButcher27/candy-skills`, and add the plugin. This is needed once for your account, and new threads load it.
-2. Put the text from [docs/project-instructions.md](docs/project-instructions.md) into **Project settings > General > Project instructions**. It tells each thread to pick a skill before it starts, and where to read them if the plugin is missing.
-
-## The ten layers
-
-| Layer | Type | What you get |
+| For | Type | What it does |
 |---|---|---|
-| Idea | `/kickoff` | Questions in rounds, similar projects, an architecture that fits the size, then a spec and a task list |
-| Whole projects | `/workflow` | One kind of project from start to end: the skills in order, fixed checks, and the mistakes of earlier runs. The first is for competitions that score a program. After each run its lessons go in, so the next one starts further |
-| Build | `/orchestrate`, `/good-night` | Work split between Claude, Codex, Gemini and Copilot in separate worktrees, reviewed by a model that did not write it. `/good-night` goes on until the goal is reached |
-| Memory | `/mimi-start`, `/mimi-close` | A `mimi/` folder with state, past bugs and decisions, and a short CLAUDE.md that is checked for dead paths |
-| Search | `/scrappy` | Web and social lookups that come back as ten lines with links, not as page dumps |
-| Testing | `/check`, `/fix-bug` | A router that picks the test your change needs. A finding counts only after a run proves it. A bug report is tried in the app before any code changes. A test that was made easier to pass is shown |
-| Security | `/security-audit`, `/security-checks` | Cloudflare's audit when you ask for it, and three scans on GitHub that run on every push: leaked keys, packages with known holes, common code mistakes |
-| Frontend | `/frontend`, `/pixi` | A design direction before code, then screenshots in two sizes and two themes with contrast, labels and overflow checked |
-| README | `/readme` | A banner made for the project, a text without filler, and a checker for dead links |
-| Observability | `/obs`, `/month` | Success, retries, time, tokens and cost for each agent, stored and compared with last time. `/month` turns your last 30 days into one private page: what went well, what slowed the work and why, and what Claude suggests |
-| Upkeep | `/tune-up`, `/move-in` | Unused skills, old sources, dead hooks, and repositories that are hard for agents to read. Scans a stranger's skill before you install it, finds what you keep correcting, and tests whether a rule helps. `/move-in` brings an older setup over |
+| Idea | [`/kickoff`](skills/kickoff/SKILL.md) | Asks what you really want, looks at similar projects, then writes a spec and a task list |
+| Build | [`/workflow`](skills/workflow/SKILL.md) | Runs a whole kind of project from start to end. See [Workflows](#workflows) |
+|  | [`/orchestrate`](skills/orchestrate/SKILL.md) | Splits agreed work between Claude, Codex, Gemini and Copilot. A model that did not write a part reviews it |
+|  | [`/good-night`](skills/good-night/SKILL.md) | Works without you until the agreed goal is reached |
+| Memory | [`/mimi-start`](skills/mimi-start/SKILL.md) | Gives a project a memory: state, past bugs, decisions, and a short CLAUDE.md |
+|  | [`/mimi-close`](skills/mimi-close/SKILL.md) | Ends a session by writing down what it learned |
+|  | [`/mimi`](skills/mimi/SKILL.md) | Checks the memory for wrong lines and dead paths |
+|  | [`/mimi-logging`](skills/mimi-logging/SKILL.md) | Shows what the memory costs and saves |
+| Search | [`/scrappy`](skills/scrappy/SKILL.md) | Looks things up on the web and social sites, and brings back ten lines with links |
+| Testing | [`/check`](skills/check/SKILL.md) | Picks the test that your change needs. Start here before a push |
+|  | [`/fix-bug`](skills/fix-bug/SKILL.md) | Finds the cause of a bug, fixes it, and shows it before and after |
+|  | [`/interrogate`](skills/interrogate/SKILL.md) | Several models try to break a change. Only what a run proves counts |
+|  | [`/blast-radius`](skills/blast-radius/SKILL.md) | Finds what a small change breaks somewhere else |
+|  | [`/prove`](skills/prove/SKILL.md) | Tries to break a rule that must always hold, with generated inputs |
+|  | [`/verify-app`](skills/verify-app/SKILL.md) | Gives a project a script that uses the real app like a person would |
+|  | [`/no-comments`](skills/no-comments/SKILL.md) | Removes comments that only repeat the code |
+| Security | [`/security-audit`](skills/security-audit/SKILL.md) | Cloudflare's security review of a repository or a change |
+|  | [`/security-checks`](skills/security-checks/SKILL.md) | Three scans on GitHub at every push: leaked keys, packages with known holes, common code mistakes |
+| Design | [`/frontend`](skills/frontend/SKILL.md) | Sets a design direction before code, then checks the page in a real browser |
+|  | [`/pixi`](skills/pixi/SKILL.md) | Builds a landing page, starting from a screenshot of a real site |
+| README | [`/readme`](skills/readme/SKILL.md) | Writes a GitHub README with its own banner, a tested example and no dead links. It wrote this one |
+| Numbers | [`/obs`](skills/obs/SKILL.md) | Measures success, retries, time and cost for each agent |
+|  | [`/month`](skills/month/SKILL.md) | Turns your last 30 days into one private page: what went well and what slowed you down |
+| Upkeep | [`/tune-up`](skills/tune-up/SKILL.md) | Finds unused skills, dead hooks and rules that do not help. Scans a skill from a stranger before you install it |
+|  | [`/move-in`](skills/move-in/SKILL.md) | Brings the setup you already have over to this one, with a backup |
 
 [![The workflow map: ten rings for the ten layers, with every skill as a wrapped sweet](docs/workflow-map.png)](https://claude.ai/artifact/Jn7f4gkxTnmb8AHPmoG1ZL)
 
 [Open the interactive map](https://claude.ai/artifact/Jn7f4gkxTnmb8AHPmoG1ZL): pick a kind of task and see which skills run, in order. The same page is in [docs/workflow-map.html](docs/workflow-map.html), to open from a copy of this repository.
 
-Testing has more tools that load only when they are needed: `/interrogate`, `/blast-radius`, `/prove`, `/verify-app` and `/no-comments`.
+## Workflows
+
+A workflow runs a whole project. It puts the skills in order, adds fixed checks at set times, and knows the mistakes of earlier runs. Type `/workflow`, or say what you are entering: "we are entering a chess engine contest".
+
+| Workflow | For | File |
+|---|---|---|
+| Competition | A program that gets a score: poker bots, chess engines, trading bots, Kaggle, optimisation | [competition.md](skills/workflow/competition.md) |
+
+### Competition, stage by stage
+
+| | Stage | Skill | What happens |
+|---|---|---|---|
+| 1 | Rules | [`/kickoff`](skills/kickoff/SKILL.md) | Reads scoring, deadline and upload limits on the official page |
+| 2 | First entry | | Uploads the simplest legal program, so real results start to arrive |
+| 3 | Data | [`/scrappy`](skills/scrappy/SKILL.md) | Saves every log, and looks at the best rivals and at past winners |
+| 4 | Exact answers | | Lists what can be computed from the logs, and uses that first |
+| 5 | Test bench | [`/check`](skills/check/SKILL.md) | Compares versions on the same conditions against many opponents |
+| 6 | Core and live attacker | [`/check`](skills/check/SKILL.md) | A second program keeps learning only to beat yours, and [what it finds](skills/workflow/game-bots.md) goes back into training |
+| 7 | Ideas | [`/orchestrate`](skills/orchestrate/SKILL.md) | Tries the open ideas at once, the largest first |
+| 8 | Each release | [`/interrogate`](skills/interrogate/SKILL.md) | Other models look for bugs before the long matches run |
+| 9 | Last hour | [`/orchestrate`](skills/orchestrate/SKILL.md) | Nothing changes any more. The version with the best evidence stays live |
+| 10 | Lessons | [`/workflow`](skills/workflow/SKILL.md) | Writes down what cost the most, for the next run |
+
+### Add your own
+
+Finish a project first, then say "make a workflow from this project". `/workflow` reads the project's log and writes one file with the stages, the fixed checks and the known mistakes. After each later run, say "add the lessons from this run". General lessons go into the file. Names and numbers stay on your computer, in `~/.candy-skills/lessons/`.
 
 ## What it looks like
 
@@ -75,7 +111,14 @@ proofs/2_pagination.py   BUG: page sizes are [1, 1], expected [2, 1]
 
 The best public workflows assume a company's token budget. These skills keep the method and change the size: six different models instead of a hundred copies of one. A low-risk change gets no extra reviewer, a normal one gets one, a large and risky one three, a release six.
 
-Skills that you call by name add nothing to the context until you type them.
+The six skills that start only when typed add nothing to the context until then.
+
+## In a Claude project or the cloud
+
+A plugin that you install on your computer stays on your computer. Threads of a project in the Claude app that run in the cloud do not see it. Two steps bring it there:
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add**, then **Add marketplace**, enter `CandyButcher27/candy-skills`, and add the plugin. This is needed once for your account, and new threads load it.
+2. Put the text from [docs/project-instructions.md](docs/project-instructions.md) into **Project settings > General > Project instructions**. It tells each thread to pick a skill before it starts, and where to read them if the plugin is missing.
 
 ## Add the lookups
 

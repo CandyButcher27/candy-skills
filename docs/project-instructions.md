@@ -4,7 +4,7 @@ Copy the block into **Project settings > General > Project instructions**.
 
 ```
 Skills: this project uses the candy-skills plugin. Before you start a task, choose the matching skill yourself, open it and follow it. Say in half a line which one you use. A small, clear task needs none.
-- A contest that scores a program (bot, engine, prediction): workflow
+- A contest that scores a program (bot, engine, prediction): workflow-competitive-bot. For another kind of project, look for a skill named workflow-<kind> first
 - A new idea, a new project, a larger feature: kickoff
 - Agreed work that splits into parts: orchestrate
 - Something is broken: fix-bug

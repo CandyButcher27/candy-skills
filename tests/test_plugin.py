@@ -30,5 +30,12 @@ for f in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "sour
     json.loads((ROOT / f).read_text(encoding="utf-8"))
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 bad += [f"README.md: the skill {d.parent.name} is not in the list" for d in ROOT.glob("skills/*/SKILL.md") if f"| [`/{d.parent.name}`](skills/{d.parent.name}/SKILL.md) |" not in readme]
-bad += [f"README.md: the workflow {f} is not in the list" for f in re.findall(r"\| `([\w-]+\.md)` \|", (ROOT / "skills/workflow/SKILL.md").read_text(encoding="utf-8")) if f"(skills/workflow/{f}) |" not in readme]
+part = readme.split("## Workflows")[1].split("\n### ")[0]
+guide = (ROOT / "docs/project-instructions.md").read_text(encoding="utf-8")
+for d in ROOT.glob("skills/workflow-*/SKILL.md"):
+    name = d.parent.name
+    if name not in part:
+        bad.append(f"README.md: {name} is not in the Workflows table")
+    if name != "workflow-new" and (name not in guide or "../workflow-new/shared.md" not in d.read_text(encoding="utf-8")):
+        bad.append(f"{name}: not in docs/project-instructions.md, or it does not name ../workflow-new/shared.md")
 sys.exit("\n".join(bad) or print("ok"))

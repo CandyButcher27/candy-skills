@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach". Also for a larger feature in an existing project. Not for a task whose shape is already settled. A contest that scores a program goes to workflow first.
+description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach". Also for a larger feature in an existing project. Not for a task whose shape is already settled. A contest that scores a program goes to workflow-competitive-bot.
 ---
 
 # Kickoff
@@ -46,7 +46,7 @@ the user pick or change it. Then plan backwards: what the demo does not show is 
 on AI help on the official page, and write them down with the link. Then plan backwards from the scoring: how many tries there are, what one try costs, how
 long a score needs to settle, and when the last safe one is. Ask as the first question about the work itself: **what can be computed exactly from data
 we already have?** Results on disk that answer a question for certain come before models, guesses and new experiments. A contest that
-scores a program has its own workflow: `../workflow/competition.md`.
+scores a program has its own workflow: `../workflow-competitive-bot/SKILL.md`.
 
 ## 2. Research (new projects)
 

@@ -1,6 +1,11 @@
-# Competition: a program that is scored
+---
+name: workflow-competitive-bot
+description: Runs a contest in which a program gets a score, from the rules to the lessons - poker bot, chess engine, trading or game bot, Kaggle, prediction or optimisation contest. Puts the other skills in order, with fixed checks, a live attacker and the mistakes of earlier runs. Use for "/workflow-competitive-bot", "we are entering a bot competition", "build a bot for this contest", or "add the lessons from this contest". Not for a hackathon with a demo and judges (kickoff), and not for a bot that enters no contest.
+---
 
-For poker bots, chess engines, game and trading bots, prediction and optimisation contests. The rules come from a real run
+# Workflow: competitive bot
+
+First read `../workflow-new/shared.md`: how to run a workflow, and how to add lessons after it. The rules below come from a real run
 in which most of the time went into changes too small to measure, while the largest leads were found last.
 
 ## Stages
@@ -12,11 +17,11 @@ in which most of the time went into changes too small to measure, while the larg
 | 3 | Data | `../scrappy/SKILL.md` | Save every log from the first minute, with an alarm when nothing new arrives. The same evening, read **all** fields: scores, moves, thinking time, sizes. The best rivals show their method there. Look for past winners and papers |
 | 4 | What is exactly known | - | List the decisions whose result can be computed from the logs. Learn those before anything else |
 | 5 | Test bench | `../check/SKILL.md`, **Compare two versions** | Same cards or openings, both seats, many opponents: models fitted on real rivals first, then your old versions, then a few extreme ones (always all-in, always pass, illegal or giant moves). Scored with the contest's own formula. One scorecard, fixed before the first trial, with strong and weak opponents apart. Take out luck (dealt cards, who starts) and opponent strength before you compare. **Trust the bench only when it ranks your old versions the way real matches did** |
-| 6 | Core and live attacker | `game-bots.md`, `../check/SKILL.md` **Attack the core early** | **Required. Open `game-bots.md` before you plan the training.** A second program that keeps learning only to beat ours, from the first training run to the last upload. What it finds goes back into training. Write down how much it wins against each core |
+| 6 | Core and live attacker | `live-attacker.md`, `../check/SKILL.md` **Attack the core early** | **Required. Open `live-attacker.md` before you plan the training.** A second program that keeps learning only to beat ours, from the first training run to the last upload. What it finds goes back into training. Write down how much it wins against each core |
 | 7 | Ideas | `../orchestrate/SKILL.md`, **When the parts are ideas to try** | List by size of the possible gain. Large and different before small and similar |
 | 8 | Each release | `../interrogate/SKILL.md`, then the bench | The reviewer comes before the long matches: they are wasted on a bug. Then the rules test, extreme inputs, the time limit on a slow machine, and proof that the packed file uses the new part and not a silent fallback |
 | 9 | End | `../orchestrate/SKILL.md`, the frozen last hour | Pick the version with the best evidence, not the newest or the one on a lucky run |
-| 10 | Lessons | `SKILL.md`, **After a run** | Compare with the winners' published code |
+| 10 | Lessons | `../workflow-new/shared.md`, **After a run** | Compare with the winners' published code |
 
 ## Fixed checks
 

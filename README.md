@@ -26,13 +26,12 @@ You need Claude Code, Git and Python 3.11 or newer. The rest is optional and eac
 
 ## Skills
 
-A skill does one job. There are 25. Type its name, or describe the job and Claude picks one. Six start only when you type them: `/good-night`, `/tune-up`, `/interrogate`, `/blast-radius`, `/prove` and `/no-comments`.
+A skill does one job. There are 24. Type its name, or describe the job and Claude picks one. Six start only when you type them: `/good-night`, `/tune-up`, `/interrogate`, `/blast-radius`, `/prove` and `/no-comments`.
 
 | For | Type | What it does |
 |---|---|---|
 | Idea | [`/kickoff`](skills/kickoff/SKILL.md) | Asks what you really want, looks at similar projects, then writes a spec and a task list |
-| Build | [`/workflow`](skills/workflow/SKILL.md) | Runs a whole kind of project from start to end. See [Workflows](#workflows) |
-|  | [`/orchestrate`](skills/orchestrate/SKILL.md) | Splits agreed work between Claude, Codex, Gemini and Copilot. A model that did not write a part reviews it |
+| Build | [`/orchestrate`](skills/orchestrate/SKILL.md) | Splits agreed work between Claude, Codex, Gemini and Copilot. A model that did not write a part reviews it |
 |  | [`/good-night`](skills/good-night/SKILL.md) | Works without you until the agreed goal is reached |
 | Memory | [`/mimi-start`](skills/mimi-start/SKILL.md) | Gives a project a memory: state, past bugs, decisions, and a short CLAUDE.md |
 |  | [`/mimi-close`](skills/mimi-close/SKILL.md) | Ends a session by writing down what it learned |
@@ -62,13 +61,14 @@ A skill does one job. There are 25. Type its name, or describe the job and Claud
 
 ## Workflows
 
-A workflow runs a whole project. It puts the skills in order, adds fixed checks at set times, and knows the mistakes of earlier runs. Type `/workflow`, or say what you are entering: "we are entering a chess engine contest".
+A workflow runs a whole project. It puts the skills in order, adds fixed checks at set times, and knows the mistakes of earlier runs. Each one has its own command, `/workflow-` and the kind of project. Type it, or say what you are doing: "we are entering a chess engine contest".
 
-| Workflow | For | File |
-|---|---|---|
-| Competition | A program that gets a score: poker bots, chess engines, trading bots, Kaggle, optimisation | [competition.md](skills/workflow/competition.md) |
+| Type | Use it for |
+|---|---|
+| [`/workflow-competitive-bot`](skills/workflow-competitive-bot/SKILL.md) | A contest that scores a program: poker bots, chess engines, trading bots, Kaggle, optimisation |
+| [`/workflow-new`](skills/workflow-new/SKILL.md) | Making the next workflow from a project you finished |
 
-### Competition, stage by stage
+### `/workflow-competitive-bot`, stage by stage
 
 | | Stage | Skill | What happens |
 |---|---|---|---|
@@ -77,15 +77,15 @@ A workflow runs a whole project. It puts the skills in order, adds fixed checks 
 | 3 | Data | [`/scrappy`](skills/scrappy/SKILL.md) | Saves every log, and looks at the best rivals and at past winners |
 | 4 | Exact answers | | Lists what can be computed from the logs, and uses that first |
 | 5 | Test bench | [`/check`](skills/check/SKILL.md) | Compares versions on the same conditions against many opponents |
-| 6 | Core and live attacker | [`/check`](skills/check/SKILL.md) | A second program keeps learning only to beat yours, and [what it finds](skills/workflow/game-bots.md) goes back into training |
+| 6 | Core and live attacker | [`/check`](skills/check/SKILL.md) | A second program keeps learning only to beat yours, and [what it finds](skills/workflow-competitive-bot/live-attacker.md) goes back into training |
 | 7 | Ideas | [`/orchestrate`](skills/orchestrate/SKILL.md) | Tries the open ideas at once, the largest first |
 | 8 | Each release | [`/interrogate`](skills/interrogate/SKILL.md) | Other models look for bugs before the long matches run |
 | 9 | Last hour | [`/orchestrate`](skills/orchestrate/SKILL.md) | Nothing changes any more. The version with the best evidence stays live |
-| 10 | Lessons | [`/workflow`](skills/workflow/SKILL.md) | Writes down what cost the most, for the next run |
+| 10 | Lessons | [`/workflow-competitive-bot`](skills/workflow-new/shared.md) | Writes down what cost the most, for the next run |
 
 ### Add your own
 
-Finish a project first, then say "make a workflow from this project". `/workflow` reads the project's log and writes one file with the stages, the fixed checks and the known mistakes. After each later run, say "add the lessons from this run". General lessons go into the file. Names and numbers stay on your computer, in `~/.candy-skills/lessons/`.
+Finish a project first, then type `/workflow-new`. It reads the project's log and writes a new command, such as `/workflow-hackathon`, with the stages, the fixed checks and the known mistakes. After each later run, say "add the lessons from this run". General lessons go into the file. Names and numbers stay on your computer, in `~/.candy-skills/lessons/`.
 
 ## What it looks like
 

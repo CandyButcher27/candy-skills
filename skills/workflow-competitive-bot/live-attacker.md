@@ -1,6 +1,6 @@
 # The live attacker, and training the core of a game bot
 
-Read at stage 6 of `competition.md`. The attacker is a required step. The training advice below it comes from a few entries in one contest, so treat it as a strong hint, not as proven.
+Read at stage 6 of `SKILL.md`. The attacker is a required step. The training advice below it comes from a few entries in one contest, so treat it as a strong hint, not as proven.
 
 ## The live attacker
 

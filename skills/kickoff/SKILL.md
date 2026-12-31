@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach". Also for a larger feature in an existing project. Not for a task whose shape is already settled.
+description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach". Also for a larger feature in an existing project. Not for a task whose shape is already settled. A contest that scores a program goes to workflow first.
 ---
 
 # Kickoff

@@ -102,7 +102,7 @@ footer.wrap{padding-block:0 56px}
 <p><a href="https://github.com/CandyButcher27/candy-skills" style="color:inherit">candy-skills on GitHub</a></p>
 </div></section>
 </main>
-<footer class="wrap"><p>Made on 29 December 2026 with the frontend layer of this plugin, version 1.6.1.</p></footer>
+<footer class="wrap"><p>Made on 29 December 2026 with the frontend layer of this plugin, version 1.7.0.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
@@ -114,6 +114,7 @@ const S=[
 ['mimi-close',0,135,'Ends a session: writes down what was learned, and turns your corrections into project rules.',''],
 ['mimi-logging',0,225,'Shows what the memory costs and saves in a project.',''],
 ['kickoff',1,0,'Finds out what you really want, looks at similar projects, and writes the plan before any code. Each outside tool gets one real call first. It also writes down what you care about, for later agents.',''],
+['workflow',2,180,'Runs a whole kind of project from start to end with the other skills in order, fixed checks, and the mistakes of earlier runs already known. The first one is for competitions that score a program.',''],
 ['orchestrate',2,75,'Splits agreed work between Claude, Codex, Gemini and Copilot. Each copy of the project is made able to run first, and a different model reviews each part that carries a risk. Tests that were made easier to pass go back.',''],
 ['good-night',2,292,'Works through the night until the goal is reached. Asks everything before it starts. It runs only when you type it.',''],
 ['scrappy',3,205,'Looks things up on the web and social platforms without filling the main chat.',''],
@@ -139,12 +140,13 @@ const S=[
 ['move-in',9,235,'Brings an older setup over to this one: reads it, shows a plan, makes a backup, then moves.','']
 ].map(([n,l,a,d,u])=>{const r=356-32*l,t=a*Math.PI/180;return{n,l,d,u,x:380+r*Math.sin(t),y:380-r*Math.cos(t)}});
 const by=Object.fromEntries(S.map(s=>[s.n,s]));
-const E={month:['obs','tune-up'],'mimi-start':['mimi'],'mimi-close':['mimi'],'mimi-logging':['mimi'],kickoff:['mimi-start','scout','orchestrate','security-checks'],orchestrate:['kickoff'],'good-night':['kickoff','orchestrate','mimi-close'],scrappy:['scout'],check:['blast-radius','interrogate','security-audit','prove','verify-app','fix-bug','security-checks'],'fix-bug':['debugger','patcher','blast-radius','interrogate','mimi'],'blast-radius':['interrogate'],frontend:['pixi'],pixi:['frontend','scrappy'],'pixi-builder':['pixi'],readme:['frontend'],obs:['tune-up'],'tune-up':['obs','scout','security-checks'],'move-in':['mimi-start','tune-up']};
+const E={month:['obs','tune-up'],'mimi-start':['mimi'],'mimi-close':['mimi'],'mimi-logging':['mimi'],kickoff:['mimi-start','scout','orchestrate','security-checks'],orchestrate:['kickoff'],workflow:['kickoff','check','orchestrate','interrogate','scrappy','fix-bug'],'good-night':['kickoff','orchestrate','mimi-close'],scrappy:['scout'],check:['blast-radius','interrogate','security-audit','prove','verify-app','fix-bug','security-checks'],'fix-bug':['debugger','patcher','blast-radius','interrogate','mimi'],'blast-radius':['interrogate'],frontend:['pixi'],pixi:['frontend','scrappy'],'pixi-builder':['pixi'],readme:['frontend'],obs:['tune-up'],'tune-up':['obs','scout','security-checks'],'move-in':['mimi-start','tune-up']};
 const F=[
 ['Start a project','From an idea to working code.',[['mimi-start','gives the project a memory'],['kickoff','agrees with you what to build'],['scout','looks at similar projects'],['orchestrate','splits and builds it'],['check','tests the result'],['mimi-close','writes down what was learned']]],
 ['Fix a bug','No fix without a run that shows the bug.',[['fix-bug','makes the bug happen'],['debugger','finds the cause when it is unclear'],['patcher','fixes a proven finding'],['blast-radius','looks for the same mistake elsewhere'],['interrogate','attacks the fix when money or data is at risk'],['mimi','remembers cause and fix']]],
 ['Push a change','The size and risk of the change decide the depth.',[['check','measures the change'],['blast-radius','finds what it can break'],['interrogate','another model tries to break it'],['security-audit','runs when it touches logins, input or data'],['fix-bug','repairs what was proven']]],
 ['Build a page','One look of its own, checked in a browser.',[['frontend','sets the direction and builds'],['pixi','takes over for a landing page'],['scrappy','finds real reference sites'],['readme','shows it to the world']]],
+['Enter a contest','For poker bots, chess engines and other programs that get a score.',[['workflow','knows the stages and the past mistakes'],['kickoff','reads rules, scoring and deadline'],['scrappy','looks at past winners'],['check','builds a fair test and attacks the core early'],['orchestrate','tries all open ideas at once'],['interrogate','reviews each release']]],
 ['Work overnight','You answer once, before it starts.',[['good-night','collects questions and permissions'],['kickoff','fixes the goal'],['orchestrate','builds with all your subscriptions'],['check','tests before every push'],['mimi-close','leaves the state for the morning']]],
 ['Care for the setup','Once a week, or when something feels slow.',[['month','shows the last 30 days on one page'],['obs','names the slow and failing agents'],['tune-up','finds what is old or unused'],['scout','reads what changed in the tools']]]];
 let mode={flow:0};

@@ -389,7 +389,7 @@ def shared_text(root: Path, parent: Path) -> str:
     mapped = FENCE.sub("", COMMENT.sub("", read(parent / MAP)))
     section = re.search(r"^(#{1,6}) Where to look[ \t]*$", mapped, re.M)
     if section:
-        body = re.split(rf"^#{{1,{len(section[1])}}} ", mapped[section.end():], 1, flags=re.M)[0]
+        body = re.split(rf"^#{{1,{len(section[1])}}} ", mapped[section.end():], maxsplit=1, flags=re.M)[0]
         lines = [re.sub(r"(?<![\w./-])mimi/", prefix + "mimi/", line)
                  for line in body.splitlines() if re.match(r"^- .*?→ `mimi/", line) and not line.rstrip().endswith(" — empty")]
         if lines:

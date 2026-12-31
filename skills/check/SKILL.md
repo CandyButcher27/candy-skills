@@ -15,6 +15,8 @@ You choose the check. Take the first row that fits and read only that skill's fi
 | "Tear this apart", "adversarial review", a second opinion, or a design or plan to challenge | `../interrogate/SKILL.md` |
 | A decision that is expensive to get wrong: money, logins, data that cannot come back, a migration | `doubt.md`, before you build on it |
 | "Is it finished?", or the last task of a product is done | `../kickoff/finished.md`, line by line, in the real app |
+| "Is the new version better", or any test that compares two versions by a score | **Compare two versions** |
+| Long work that rests on one core part: a model, a strategy, a data source, an algorithm | **Attack the core early** |
 | Logic where every input or order of actions matters: parsing, scoring, permissions, money, sessions, concurrency | `../prove/SKILL.md` |
 | The project has no scripted way to use the real app | `../verify-app/SKILL.md`, once, then use what it made |
 | "Check my repo a bit every day" | **Daily read** |
@@ -51,6 +53,29 @@ python "$C" change <repo> [base]
 4. **Security.** When it prints `"secure": true`, also run `python "$C" secure <repo> [base]` in the background, even for one line. It is Cloudflare's diff review with one agent. "Not a pass" means not checked.
    No `.github/workflows/security.yml` in a repository on GitHub: offer `security-checks` in one line of the report. Add nothing unasked.
 5. **Verdict:** `safe to push`, or `not yet` with the bugs that block. Fix accepted bugs with `fix-bug`, then check the fixes once more. Two rounds at most.
+
+## Compare two versions
+
+1. **Can this test show a change that small?** Do it before the first run. Take the spread of one result (`sd`) and the change you hope for (`d`). Two separate
+   groups need about `8 * (sd / d)^2` results each; the same cases played by both versions need about `4 * (sd / d)^2`, with `sd` of the
+   differences, which is usually much smaller. More than you can run: do not run it. Test several small changes together, look for a larger one, or measure
+   the changed decision itself on real cases.
+2. **Same conditions for both:** the same inputs, seeds or cards, swapped sides, the same hours. A score from this morning is no yardstick for tonight.
+3. **Many different opponents or cases,** from real data where there is any, and never only the version before. Cases you wrote yourself share your habits and
+   miss what you missed. Show the result for each kind: an average hides a new hole.
+4. **Keep a set nobody tuned on,** and use it only for the winner. Fix the number that decides before the run. Old recordings may rank ideas; only a new run accepts one.
+5. Report the change with its margin. "Level" is a result. An early peak is not.
+
+## Attack the core early
+
+Everything built later stands on the core, so it is tested first, not last.
+
+- As soon as the core runs: build the cheapest thing that beats it on purpose (an attacker, the worst inputs, the simplest rival) and write down by how much. Ask "which simple opponent
+  farms this?" and play that one.
+- **Fresh reviewers at fixed times:** at the first working version, at each third of the time, and before the last release. They get the goal and the data, not your ideas so far.
+  Ask for bugs and for the largest thing not tried.
+- A finding counts after a run shows it, and so does a "no": answer a reviewer's no with the measurement and ask once more. Models find bugs well and
+  predict scores badly, so no vote decides what ships.
 
 ## Daily read
 

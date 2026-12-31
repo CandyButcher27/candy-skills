@@ -1,6 +1,6 @@
 ---
 name: mimi-close
-description: Close a work session by writing what this session learned into the project's mimi/ folder (ISSUES, decisions, memory/, STATE), then index and check it.
+description: Close a work session for one project or a folder of several projects. Set up missing mimi memory, write what the session learned, then index and check it.
 allowed-tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 
@@ -10,12 +10,17 @@ Bring the project's memory up to date with this session before it ends. Follow e
 Write only what this session actually produced. Never write something because a file has an empty
 section.
 
-## 0. Preconditions
+## 0. Find or set up memory
 
-- If `mimi/MIMI.md` does not exist, stop and tell the user to set the project up first with
-  the `mimi-start` skill. Do not create files here.
-- Find `memlayer.py`: its path is on the `Find rot:` line of `mimi/MIMI.md`. Call it `$ML` below. Run it
-  with `python`, or `python3` where `python` is missing.
+- Find `memlayer.py` on the `Find rot:` line of `mimi/MIMI.md`. If the map is missing, use
+  `../mimi/memlayer.py` relative to this skill's folder, as mimi-start does. Call it `$ML`.
+  Use `python3` where `python` is missing.
+- Run `python "$ML" plan "."`. Follow *One memory or several* in the mimi skill without asking.
+  Set up all printed `init` paths together, for example `python "$ML" init "." "First Project" "Second Project"`,
+  then continue closing. For `collection`, never set up the top. Only set up projects this session
+  changed or learned facts about.
+- Leave untouched projects alone. If just created for an untouched project, give `STATE.md` only a
+  goal line if the files make it plain. Never invent a handoff.
 - Every memory file lives in `mimi/`. Paths below are written from the project root.
 - Leave any legacy `.harness/` directory untouched.
 
@@ -27,7 +32,7 @@ Collect candidates from three sources:
   reasons and the alternatives rejected. Facts the user stated that the code cannot know (client,
   server, database, deploy, credentials, people). Numbers measured, with sample size. Traps hit.
   Corrections to anything memory already says.
-- **Git:** `git status --short`, `git diff --stat`, and `git log --oneline` for this session's commits.
+- **Git:** In each repo worked on, run `git status --short`, `git diff --stat`, and `git log --oneline` for this session's commits.
 - **The last handoff:** the `Tried, failed:` entries already in `mimi/STATE.md`. Step 5 overwrites them, so any that
   could trap a later session must move first.
 - **Memory as it stands:** `mimi/STATE.md`, and the files the work touched, found through the
@@ -57,6 +62,15 @@ a correct outcome.
 
 ## 3. Route each surviving fact to exactly one place
 
+First pick the memory. Which project is this about?
+
+| Scope | Memory |
+|---|---|
+| One project | That project's `mimi/` |
+| Two or more projects, or the next one of this kind | The shared `mimi/`. Even inside one project, follow the map's link up and put facts for siblings there |
+
+Then pick the file below. Never copy a fact between levels. Only rules for all projects go in the top `CLAUDE.md`.
+
 | Candidate | Goes to | Form |
 |---|---|---|
 | A bug found or fixed | `mimi/ISSUES.md` | Append in the file's existing entry format. With none, use `## ISS-<n> — <title>` with `Symptom:` (exact text), `Cause:`, `Fix:` (commit hash, or `uncommitted: <files>`), `Test:`, `Status:` |
@@ -77,6 +91,9 @@ a correct outcome.
 
 ## 4. Index
 
+Run steps 4–6 in each project worked on and each memory that received a fact.
+Include the shared top when its project list or state changed. Work from each folder in turn.
+
 ```bash
 python "$ML" index .
 ```
@@ -84,6 +101,10 @@ python "$ML" index .
 Run it now, before `mimi/STATE.md` is written, so the state is written against the final index.
 
 ## 5. Overwrite `mimi/STATE.md`
+
+At the shared top the handoff is just one line per project pointing down, with its purpose and
+current state in a few words. Keep untouched lines. Run the check below there too.
+Give each project its own handoff as follows.
 
 Rewrite it entirely, keeping the header comment under `# State`. Do not append.
 
@@ -124,6 +145,7 @@ Then run `python "$ML" check .`, fix every line it prints, and run it again unti
 ## 7. Report and stop
 
 Tell the user:
+- **Memories:** which were created, which were written, and why this layout was chosen.
 - **Written:** each fact and the file and heading it went to.
 - **Corrected:** old value → new value, and in which files.
 - **Dropped:** each candidate left out, and why (derivable, narration, nothing checkable).

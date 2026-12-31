@@ -72,6 +72,8 @@ Everything built later stands on the core, so it is tested first, not last.
 
 - As soon as the core runs: build the cheapest thing that beats it on purpose (an attacker, the worst inputs, the simplest rival) and write down by how much. Ask "which simple opponent
   farms this?" and play that one.
+- **Keep the attacker until the release.** Run it again after each change to the core, feed what it finds back into the build, and keep each case as a test. A contest entry needs more: an attacker
+  that keeps learning, `../workflow/game-bots.md`.
 - **Fresh reviewers at fixed times:** at the first working version, at each third of the time, and before the last release. They get the goal and the data, not your ideas so far.
   Ask for bugs and for the largest thing not tried.
 - A finding counts after a run shows it, and so does a "no": answer a reviewer's no with the measurement and ask once more. Models find bugs well and

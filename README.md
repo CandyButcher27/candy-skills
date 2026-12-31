@@ -22,11 +22,19 @@ Already have your own skills, agents and rules? Type `/move-in` first. It reads 
 
 You need Claude Code, Git and Python 3.11 or newer. The rest is optional and each skill says when it is missing: [uv](https://docs.astral.sh/uv/) for screenshots, the Codex and Gemini command line tools for second opinions, `gh` for GitHub, Node.js for the security review. It is developed on Windows with Git Bash.
 
+## In a Claude project or the cloud
+
+A plugin that you install on your computer stays on your computer. Threads of a project in the Claude app that run in the cloud do not see it. Two steps bring it there:
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins), choose **Add**, then **Add marketplace**, enter `CandyButcher27/candy-skills`, and add the plugin. This is needed once for your account, and new threads load it.
+2. Put the text from [docs/project-instructions.md](docs/project-instructions.md) into **Project settings > General > Project instructions**. It tells each thread to pick a skill before it starts, and where to read them if the plugin is missing.
+
 ## The ten layers
 
 | Layer | Type | What you get |
 |---|---|---|
 | Idea | `/kickoff` | Questions in rounds, similar projects, an architecture that fits the size, then a spec and a task list |
+| Whole projects | `/workflow` | One kind of project from start to end: the skills in order, fixed checks, and the mistakes of earlier runs. The first is for competitions that score a program. After each run its lessons go in, so the next one starts further |
 | Build | `/orchestrate`, `/good-night` | Work split between Claude, Codex, Gemini and Copilot in separate worktrees, reviewed by a model that did not write it. `/good-night` goes on until the goal is reached |
 | Memory | `/mimi-start`, `/mimi-close` | A `mimi/` folder with state, past bugs and decisions, and a short CLAUDE.md that is checked for dead paths |
 | Search | `/scrappy` | Web and social lookups that come back as ten lines with links, not as page dumps |

@@ -42,6 +42,12 @@ what the judges see, and why they remember it. Make at least one bolder than wha
 part most likely to fail, and whether this team can build it in the time. Look up what you are not sure is possible. Recommend one, and let
 the user pick or change it. Then plan backwards: what the demo does not show is not built, and the riskiest part is built first.
 
+**A contest, or a number to improve: rules first.** Before any question or plan, read the rules, the scoring, the deadline, the limits and the policy
+on AI help on the official page, and write them down with the link. Then plan backwards from the scoring: how many tries there are, what one try costs, how
+long a score needs to settle, and when the last safe one is. Ask as the first question about the work itself: **what can be computed exactly from data
+we already have?** Results on disk that answer a question for certain come before models, guesses and new experiments. A contest that
+scores a program has its own workflow: `../workflow/competition.md`.
+
 ## 2. Research (new projects)
 
 Give `scout` one task, after round one, so that it knows the audience and the limits. Ask for at most 10 findings, each with its link:

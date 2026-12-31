@@ -28,4 +28,7 @@ for f in ROOT.glob("agents/*.md"):
     bad += [f"{f.name}: names {p}" for p in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", f.read_text(encoding="utf-8")) if not (ROOT / p).exists()]
 for f in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "sources.json"):
     json.loads((ROOT / f).read_text(encoding="utf-8"))
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+bad += [f"README.md: the skill {d.parent.name} is not in the list" for d in ROOT.glob("skills/*/SKILL.md") if f"| [`/{d.parent.name}`](skills/{d.parent.name}/SKILL.md) |" not in readme]
+bad += [f"README.md: the workflow {f} is not in the list" for f in re.findall(r"\| `([\w-]+\.md)` \|", (ROOT / "skills/workflow/SKILL.md").read_text(encoding="utf-8")) if f"(skills/workflow/{f}) |" not in readme]
 sys.exit("\n".join(bad) or print("ok"))

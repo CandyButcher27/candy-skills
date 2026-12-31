@@ -12,5 +12,5 @@ Skills: this project uses the candy-skills plugin. Before you start a task, choo
 - A fact from outside: scrappy
 - Anything with a screen: frontend. A landing page: pixi
 - A README: readme. Security of a whole repository: security-audit
-If a skill is not in your list, read it from https://github.com/CandyButcher27/candy-skills at skills/<name>/SKILL.md, follow it, and say once that the plugin is not loaded here. Where a skill needs a tool that is missing, such as Codex, use what is there and say so.
+If a skill is not in your list, read it from https://raw.githubusercontent.com/CandyButcher27/candy-skills/main/skills/<name>/SKILL.md (files that it names lie beside it), follow it, and say once that the plugin is not loaded here. Where a skill needs a tool that is missing, such as Codex, use what is there and say so.
 ```

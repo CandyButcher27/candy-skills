@@ -2,6 +2,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,13 @@ SUB_RULE = (f"Each folder below keeps its own memory, which may not load by itse
             f"read its `{MAP}` and `{STATE}`:")
 SUB_DEPTH = 3
 SKIP_DIRS = {"node_modules", "venv", "__pycache__", "site-packages"}
+MAX_PROJECTS = 6
+MANIFESTS = set("package.json pyproject.toml setup.py requirements.txt Cargo.toml go.mod pom.xml build.gradle "
+                "composer.json Gemfile CMakeLists.txt Makefile docker-compose.yml compose.yaml".split())
+SOURCE = (".py", ".js", ".ts", ".go", ".rs", ".java", ".c", ".cpp", ".ipynb", ".tex")
+PARTS = set("frontend backend client server api web app apps packages libs lib src core shared common tests test "
+            "docs scripts tools infra deploy mobile data examples notebooks".split())
+BACKUPS = ("-backup", "_backup", "-copy", "_old", "-old", ".bak")
 POINTER = f"{START}\n@{MAP}\nIf {MAP} is not already in your context, read it and {STATE} before starting any task.\n{END}\n"
 SEEDED = ("MIMI.md", "STATE.md", "ISSUES.md", "decisions.md", "memory/external.md")
 CAPS = {MAP: 100, STATE: 60}
@@ -221,6 +229,132 @@ def init(root: Path, local: bool = False) -> list[str]:
     return done
 
 
+def searchable(name: str) -> bool:
+    return not name.startswith(".") and name not in SKIP_DIRS
+
+
+def shared_parent(root: Path) -> Path | None:
+    root = root.resolve()
+    home = Path.home()
+    if root == home or not (root / MAP).is_file():
+        return None
+    child = root
+    for parent in root.parents[:SUB_DEPTH]:
+        if parent == home or parent == parent.parent or not searchable(child.name):
+            break
+        if (parent / MAP).is_file():
+            return parent if child != parent / DIR else None
+        child = parent
+    return None
+
+
+def eligible(entry: os.DirEntry) -> bool:
+    name = entry.name
+    if not searchable(name) or name.lower().endswith(BACKUPS):
+        return False
+    if not entry.is_dir(follow_symlinks=False):
+        return False
+    if os.name == "nt":
+        flags = entry.stat(follow_symlinks=False).st_file_attributes
+        return not flags & (stat.FILE_ATTRIBUTE_REPARSE_POINT | stat.FILE_ATTRIBUTE_HIDDEN)
+    return True
+
+
+def manifest(name: str) -> bool:
+    return name in MANIFESTS or name.endswith((".sln", ".csproj"))
+
+
+def history(repo: Path) -> tuple[int, set[str]]:
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", *args], cwd=repo, stderr=subprocess.DEVNULL,
+                                       env={**os.environ, "GIT_NO_LAZY_FETCH": "1"}, text=True).strip()
+
+    try:
+        roots = git("rev-list", "--max-parents=0", "HEAD").splitlines()
+        return int(git("log", "-1", "--format=%ct")), set(roots)
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return 0, set()
+
+
+def candidate(path: Path) -> tuple[int, set[str]] | None:
+    with os.scandir(path) as entries:
+        if (path / ".git").exists():
+            return history(path)
+        memory = (path / MAP).is_file()
+        standalone = path.name.lower() not in PARTS
+        has_manifest = readme = False
+        repo = None
+        for entry in entries:
+            if entry.is_file(follow_symlinks=False):
+                if standalone:
+                    has_manifest |= manifest(entry.name)
+                    readme |= entry.name.upper().startswith("README")
+                continue
+            try:
+                if eligible(entry) and (Path(entry.path) / ".git").exists():
+                    if repo:
+                        return 0, set()
+                    repo = Path(entry.path)
+            except OSError:
+                continue
+        if repo:
+            return history(repo)
+        if memory or (has_manifest and readme):
+            return 0, set()
+    return None
+
+
+def plan(root: Path) -> tuple[str, list[str], str]:
+    root = root.resolve()
+    broad = root == Path.home() or root == root.parent
+    if not broad:
+        if any((p / ".git").exists() for p in (root, *root.parents)):
+            return "one", [], "already in a git work tree"
+        if shared_parent(root):
+            return "one", [], "already listed in a shared memory"
+        with os.scandir(root) as entries:
+            for entry in entries:
+                if (manifest(entry.name) or entry.name.endswith(SOURCE)) and entry.is_file(follow_symlinks=False):
+                    return "one", [], f"{entry.name} marks this folder as a project"
+
+    candidates = []
+    with os.scandir(root) as entries:
+        for entry in entries:
+            try:
+                if eligible(entry) and (info := candidate(Path(entry.path))):
+                    candidates.append((-info[0], entry.name, info[1]))
+            except OSError:
+                continue
+    projects = []
+    seen = set()
+    for _, name, roots in sorted(candidates):
+        if not seen.intersection(roots):
+            projects.append(name)
+        seen.update(roots)
+    projects.sort()
+    n = len(projects)
+    if broad:
+        return "collection", projects, "a home or drive root would load memory into every project below it"
+    if n > MAX_PROJECTS:
+        return "collection", projects, f"{n} projects, too many for a shared memory; set up only the ones you work in"
+    if n < 2:
+        return "one", [], "fewer than two separate projects"
+    return "several", projects, f"{n} separate projects, so one shared memory here and one in each"
+
+
+def print_plan(root: Path) -> None:
+    kind, projects, reason = plan(root)
+    print(f"{kind}: {reason}")
+    if kind == "collection":
+        for name in projects[:30]:
+            print(f"project {name}")
+        if len(projects) > 30:
+            print(f"... and {len(projects) - 30} more")
+    else:
+        for name in [".", *projects]:
+            print("ready" if (root / name / MAP).is_file() else "init", name)
+
+
 def sub_projects(root: Path) -> list[str]:
     found = []
     for path, dirs, _ in os.walk(root):
@@ -230,12 +364,15 @@ def sub_projects(root: Path) -> list[str]:
             dirs.clear()
         elif len(here.relative_to(root).parts) >= SUB_DEPTH:
             dirs.clear()
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS and here / d != root / DIR]
+        dirs[:] = [d for d in dirs if searchable(d) and here / d != root / DIR]
     return sorted(found)
 
 
 def auto_block(root: Path) -> str:
     lines = [SEARCH_RULE]
+    if parent := shared_parent(root):
+        prefix = "../" * len(root.resolve().relative_to(parent).parts)
+        lines.append(f"Shared facts live in `{prefix}{MAP}`. Read it and `{prefix}{STATE}` if not in your context.")
     if subs := sub_projects(root):
         lines += ["", SUB_RULE, *(f"- `{s}/`" for s in subs)]
     return "\n".join([AUTO_START, *lines, AUTO_END, "", ""])
@@ -621,6 +758,89 @@ def save_stats(root: Path, report: str) -> Path:
 
 def selftest() -> None:
     with tempfile.TemporaryDirectory() as d:
+        root = Path(d).resolve()
+
+        def git(path: Path, *args: str, year: int = 2020) -> None:
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                            "-c", "commit.gpgSign=false", *args], cwd=path, check=True, capture_output=True,
+                           env={**os.environ, "GIT_COMMITTER_DATE": f"{year}-01-01T00:00:00Z"})
+
+        first = root / "First Project"
+        second = root / "Second"
+        for path in (first, second):
+            path.mkdir()
+            git(path, "init")
+        assert plan(root)[:2] == ("several", ["First Project", "Second"])
+        wrapper = root / "Group"
+        wrapper.mkdir()
+        inner = wrapper / "inside"
+        first.rename(inner)
+        assert plan(root)[:2] == ("several", ["Group", "Second"])
+        for path in (root, wrapper, second):
+            init(path)
+        for path in (root, wrapper, second):
+            index(path)
+            assert check(path) == [], check(path)
+        assert "`../mimi/MIMI.md`" in read(wrapper / MAP)
+        for name in ("three", "four"):
+            (wrapper / name / ".git").mkdir(parents=True)
+            (second / "nested" / name / ".git").mkdir(parents=True)
+        assert plan(wrapper)[0] == plan(second / "nested")[0] == "one"
+        (root / "Third" / ".git").mkdir(parents=True)
+        assert plan(root)[:2] == ("several", ["Group", "Second", "Third"])
+        (root / MAP).unlink()
+        assert check(wrapper) == [f"{MAP}: index lines are stale, run index"]
+        assert index(wrapper) and check(wrapper) == []
+        init(root)
+        init(inner)
+        assert "`../mimi/MIMI.md`" in read(inner / MAP)
+        (wrapper / MAP).unlink()
+        index(root)
+        index(inner)
+        assert "`../../mimi/MIMI.md`" in read(inner / MAP)
+        assert check(inner) == check(root) == []
+
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        for name in ("frontend", "Backend", "src", "tests", "docs"):
+            path = root / name
+            path.mkdir()
+            (path / "package.json").touch()
+        assert plan(root)[0] == "one"
+        for path in root.iterdir():
+            (path / "README.md").touch()
+        assert plan(root)[0] == "one"
+        for name in ("North", "South"):
+            path = root / name
+            path.mkdir()
+            (path / "go.mod").touch()
+            (path / "README").touch()
+        assert plan(root)[:2] == ("several", ["North", "South"])
+        (root / "pyproject.toml").touch()
+        assert plan(root)[0] == "one"
+
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        for i in range(12):
+            (root / str(i) / ".git").mkdir(parents=True)
+        before = set(root.rglob("*"))
+        kind, projects, _ = plan(root)
+        assert kind == "collection" and len(projects) == 12 and set(root.rglob("*")) == before
+
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        old = root / "A"
+        old.mkdir()
+        git(old, "init")
+        git(old, "commit", "--allow-empty", "-m", "first")
+        new = root / "Z"
+        git(root, "clone", "--no-local", "A", "Z")
+        git(new, "commit", "--allow-empty", "-m", "next", year=2021)
+        (root / "Z-backup" / ".git").mkdir(parents=True)
+        (root / "Other" / ".git").mkdir(parents=True)
+        assert plan(root)[:2] == ("several", ["Other", "Z"])
+
+    with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         (root / "CLAUDE.md").write_bytes(b"# Mine\r\n- Old note \xe2\x86\x92 `memory/external.md`\r\n")
         assert len(init(root)) == 8, init(root)
@@ -715,8 +935,8 @@ def selftest() -> None:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    usage = "usage: memlayer.py init [--local] [dir] | profile | index [dir] | check [dir] | stats [dir] | selftest"
-    if len(sys.argv) < 2 or sys.argv[1] not in ("init", "profile", "index", "check", "stats", "selftest"):
+    usage = "usage: memlayer.py plan [dir] | init [--local] [dir ...] | profile | index [dir] | check [dir] | stats [dir] | selftest"
+    if len(sys.argv) < 2 or sys.argv[1] not in ("plan", "init", "profile", "index", "check", "stats", "selftest"):
         print(usage)
         return 2
     if sys.argv[1] == "selftest":
@@ -725,16 +945,27 @@ def main() -> int:
     if sys.argv[1] == "profile":
         print("\n".join(profile()) or "profile already set up, nothing to do")
         return 0
-    script_path()
     local = sys.argv[1] == "init" and "--local" in sys.argv
     args = [a for a in sys.argv[2:] if not (local and a == "--local")]
-    root = Path(args[0] if args else ".").resolve()
-    if not root.is_dir():
-        print(f"error: {root} is not a directory")
-        return 2
+    roots = [Path(a).resolve() for a in (args or ["."])]
+    for root in roots:
+        if not root.is_dir():
+            print(f"error: {root} is not a directory")
+            return 2
+    root = roots[0]
     try:
+        if sys.argv[1] == "plan":
+            print_plan(root)
+            return 0
+        script_path()
         if sys.argv[1] == "init":
-            print("\n".join(init(root, local)) or "already initialised, nothing to do")
+            for folder in roots:
+                if len(roots) > 1:
+                    print(f"== {folder} ==")
+                print("\n".join(init(folder, local)) or "already initialised, nothing to do")
+            if len(roots) > 1:
+                for folder in roots:
+                    index(folder)
             return 0
         if sys.argv[1] == "index":
             result = index(root)

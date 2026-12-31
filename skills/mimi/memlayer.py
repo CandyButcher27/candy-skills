@@ -11,6 +11,8 @@ from datetime import date, datetime
 from pathlib import Path
 from statistics import median
 
+# Raise with each change: an open session with an older plugin must not put its copy back.
+VERSION = 2
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
 START = "<!-- memory-layer:start -->"
@@ -109,13 +111,19 @@ def save(p: Path, text: str, eol: str = "\n") -> None:
         f.write(text.replace("\n", eol))
 
 
+def copy_version(path: Path) -> int:
+    found = re.search(r"^VERSION = (\d+)$", read(path), re.M)
+    return int(found[1]) if found else 0
+
+
 def script_path() -> str:
     """A plugin's folder changes with every version, so projects get the path of a copy that stays."""
     path = HERE / "memlayer.py"
     if "/plugins/cache/" in HERE.as_posix():
         path = Path.home() / ".mimi" / "bin" / "memlayer.py"
-        shutil.copytree(TEMPLATES, path.parent / "templates", dirs_exist_ok=True)
-        shutil.copy2(HERE / "memlayer.py", path)
+        if copy_version(path) <= VERSION:
+            shutil.copytree(TEMPLATES, path.parent / "templates", dirs_exist_ok=True)
+            shutil.copy2(HERE / "memlayer.py", path)
     try:
         return "$HOME/" + path.relative_to(Path.home()).as_posix()
     except ValueError:
@@ -823,6 +831,12 @@ def save_stats(root: Path, report: str) -> Path:
 
 
 def selftest() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        copy = Path(d) / "memlayer.py"
+        assert copy_version(copy) == 0
+        save(copy, "import re\nVERSION = 7\n")
+        assert copy_version(copy) == 7 and copy_version(HERE / "memlayer.py") == VERSION
+
     with tempfile.TemporaryDirectory() as d:
         root = Path(d).resolve()
 

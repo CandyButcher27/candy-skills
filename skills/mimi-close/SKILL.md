@@ -12,8 +12,8 @@ section.
 
 ## 0. Find or set up memory
 
-- Find `memlayer.py` on the `Find rot:` line of `mimi/MIMI.md`. If the map is missing, use
-  `../mimi/memlayer.py` relative to this skill's folder, as mimi-start does. Call it `$ML`.
+- Use `../mimi/memlayer.py` relative to this skill's folder, as mimi-start does. The copy on the `Find rot:` line
+  of `mimi/MIMI.md` can be older, so it is only the fallback. Call it `$ML`.
   Use `python3` where `python` is missing.
 - Run `python "$ML" plan "."`. Follow *One memory or several* in the mimi skill without asking.
   Set up all printed `init` paths together, for example `python "$ML" init "." "First Project" "Second Project"`,

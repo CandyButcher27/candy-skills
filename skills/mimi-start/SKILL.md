@@ -10,11 +10,11 @@ Get the project's memory ready. Follow the steps in order.
 
 ## 0. Find the script
 
-- If `mimi/MIMI.md` exists, the script's path is on its `Find rot:` line.
-- Otherwise it is `memlayer.py` in the `mimi` skill folder, which sits next to this skill's folder:
+- It is `memlayer.py` in the `mimi` skill folder, which sits next to this skill's folder:
   `../mimi/memlayer.py` from the folder holding this file. Common skill folders are `~/.claude/skills`,
   `~/.agents/skills`, `~/.config/opencode/skills`, `~/.gemini/skills`, `~/.gemini/config/skills` and `~/.cursor/skills`.
-- If the file does not exist, stop and tell the user mimi is not installed.
+- Not there: take the path on the `Find rot:` line of `mimi/MIMI.md`. That copy can be older than this skill.
+- If neither exists, stop and tell the user mimi is not installed.
 
 Call it `$ML` below. Run it with `python`, or `python3` where `python` is missing.
 

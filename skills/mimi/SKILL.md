@@ -5,8 +5,7 @@ description: Set up, adopt, or audit a project's mimi memory (the mimi/ folder -
 
 # mimi
 
-Everything mimi keeps lives in one folder, `mimi/`, at the project root. It has five kinds of file,
-one of each:
+Each project keeps its memory in `mimi/` at its root. It has five kinds of file.
 
 | File | Holds | Cap | Updated |
 |---|---|---|---|
@@ -35,11 +34,12 @@ again. `check` flags the file if it goes missing.
 
 **The script.** `memlayer.py` sits next to this file. Run it with `python`, or `python3` where `python`
 is missing.
-- `init` creates missing files and the import. It never overwrites anything, so it is safe on any
+- `plan [dir]` lists the folders to set up. It writes nothing.
+- `init [--local] [dir ...]` creates missing files and the import. It never overwrites anything, so it is safe on any
   project, any number of times. `init --local` puts the import in `CLAUDE.local.md`, which git then ignores
   on this machine: use it for a repo that keeps personal tooling out. Only Claude Code reads that file.
 - `index` refreshes the index lines in `mimi/MIMI.md`, and a generated block between `mimi:auto` markers: the
-  rule to search all of memory, and every sub-project up to three folders down that has its own `mimi/`.
+  rule to search all of memory, and every sub-project up to three folders down that has its own `mimi/`, and a link back to the shared memory above.
 - `profile` creates `~/.mimi/PROFILE.md`, for habits that hold in every project, and imports it into the global
   instruction file of each installed agent. It edits files outside the project, so run it only when the
   user agrees.
@@ -66,6 +66,28 @@ Pick the mode:
 **The project's own rules** stay in `CLAUDE.md`, above mimi's block. `PROJECT_RULES.md` next to this file says what belongs there and
 what does not. `mimi-start` writes them, and `mimi-close` adds a rule when the user corrects something.
 
+## One memory or several
+
+Run `python memlayer.py plan "."` from the folder you are setting up. Use the paths relative to it.
+Pass every `init` path together, for example `python memlayer.py init "." "First Project" "Second Project"`.
+Skip `ready` paths. Refresh both ends with `index` after setup.
+
+- **one** keeps memory here. This folder has a git marker, a manifest or source files, sits in a git
+  work tree, already belongs to a shared memory, or has fewer than two projects. Keep to two levels.
+- **several** gives two to six projects a memory each and one short shared memory here. Each direct
+  child counts once for its own repo or memory, a repo one level inside, or a manifest with a README
+  outside a part folder such as `src` or `frontend`. Skip hidden, ignored, linked, unreadable and backup
+  folders. Of copies with a common git root commit, keep the one with the newest commit.
+- **collection** means more than six projects, home or a drive root. Never set up the top there.
+  Its rules would load everywhere below. Set up only the projects in use.
+
+Choose without asking. Override only for a backup, someone else's code or two halves of one product.
+Report the choice and reason in one or two lines, including any override.
+
+Keep shared `STATE.md` to one line per project pointing down, with its purpose and state in a few words.
+Only facts that hold for at least two projects or the next one of this kind belong up top.
+Everything about one project goes in its own memory. Never put a fact in both.
+
 ## Index lines
 
 The index in `mimi/MIMI.md` is the only thing that makes a memory file get read. An agent matches its
@@ -74,7 +96,7 @@ the topic, so the symptom words come from the file itself:
 
 - Each trap in a memory file gets its own `##` heading, named the way a task would describe it:
   `## Stripe sends the same webhook event twice`, not `## Webhooks`.
-- `python memlayer.py index <project>` appends the headings of every memory file and of `mimi/decisions.md`
+- `python memlayer.py index "<project>"` appends the headings of every memory file and of `mimi/decisions.md`
   to its index line as `— contains: …`. `mimi/ISSUES.md` is append-only and found by its symptom text, so
   its line gets no headings. A decision marked `Superseded by DEC-<n>.` on its own line, or `(superseded)` in its
   heading, leaves the map and stays in the file. It marks a memory file, `mimi/ISSUES.md` or `mimi/decisions.md` that holds nothing
@@ -84,13 +106,13 @@ the topic, so the symptom words come from the file itself:
 
 ## New
 
-1. `python memlayer.py init <project>`
-2. Ask the user for the one-line goal if the repo does not make it plain. Write it into `mimi/STATE.md`.
+1. Run `python memlayer.py plan "."`, then `init` with the printed folders as above.
+2. Write the one-line goal into each project's `mimi/STATE.md` when known.
 3. Stop there. Memory grows from real bugs, decisions and external facts, not from a guess on day one.
 
 ## Adopt (existing project)
 
-1. `python memlayer.py init <project>`.
+1. Run `python memlayer.py plan "."`, then `init` with the printed folders as above.
 2. Gather candidates. Read, don't edit:
    - existing `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README*`, `TODO*`, `NOTES*`, any old `memory/`, `.harness/`, `docs/`
    - `git log --oneline -200`, especially `fix:` commits and reverts
@@ -124,7 +146,7 @@ the topic, so the symptom words come from the file itself:
 
 ## Check
 
-Run `python memlayer.py check <project>` and fix each line it prints:
+Run `python memlayer.py check "<project>"` and fix each line it prints:
 
 - over cap → trim. `mimi/STATE.md` over cap usually means finished work was never removed.
 - not in the index → add a "read when" line, or merge the file into another and delete it.

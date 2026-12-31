@@ -73,6 +73,21 @@ half-finished one as if its agent had just reported, and go on from there.
    merges breaks something, the fault is between them: fix it on the work branch. Later tasks start from the combined result.
    Then add `Status: done` under the task in `docs/tasks.md` on the work branch, so that another session can go on from here.
 
+## When the parts are ideas to try
+
+Some goals split into guesses, not tasks: a score to raise, a cause to find.
+
+1. **Quotas first.** `usage`, the Claude limits, the free minutes of each machine service, and how many machines run at once: measure that, do not assume it. Have the
+   second free place ready before the first is used up. Private repositories use up GitHub's free minutes; standard runners in public ones are free, but everybody can read
+   those, so they get only what may be public.
+2. **List every open idea and start them all at once,** one switch each, each in its own folder. Not one after the other, and nothing waits while one long job runs.
+3. **Refill a free machine at once** from the list, without being asked. An empty list means: ask fresh reviewers (`check`, **Attack the core early**).
+4. A job counts when its result file is there and says "done". A wait that ended is not a result, and a watcher also reports "nothing new for 10 minutes".
+5. Judge the winners with **Compare two versions** in `check`, on cases nobody tuned on. Test a new core bare first, then add the extras back one by one.
+
+**The last hour before a deadline is frozen.** What is live stays live unless it is broken. One person makes the clicks and nobody else gives orders; you say what is live and what you
+recommend. The last upload happens before that hour, and you check on the site that the right version is active. Save all logs and scores before the site closes.
+
 ## 3. Review and finish
 
 1. **Review** as much as the risk asks for. `python "${CLAUDE_SKILL_DIR}/../check/check.py" change <worktree> <work-branch>` prints `risk` and `screen`
@@ -97,7 +112,7 @@ half-finished one as if its agent had just reported, and go on from there.
 - Heavy work (benchmarks, OCR, long test suites) goes to GitHub Actions or Kaggle, not to the user's PC.
 - Codex and Gemini send what they read to outside companies. Keep private files, secrets and personal data out of the worktree and the
   prompt. If the user has not yet agreed to this for a repository, ask once.
-- If Codex is out of quota, say when it resets and use Claude subagents.
+- If Codex is out of quota, say when it resets and use Claude subagents. Also when it is not installed, as in a cloud session.
 - A failed run is not proof about a model. Check effort, sandbox and login first, then run it again.
 - A task that fails twice for the same reason stops. Report it, and go on with tasks that do not need it.
 - Commit to main or open a pull request as the user's global CLAUDE.md says. Ask only before a release, spending money, a new account, deleting something you did not make, or a choice the spec

@@ -51,7 +51,7 @@ Tasks, agents, worktrees, hidden checks, review and commits: follow the `orchest
 **Improve**, repeat:
 1. Measure where it stands against the goal.
 2. Find the largest cause of the gap, from counted failures, not from a guess.
-3. Try one change for it, with a keep rule and a stop rule fixed before the run.
+3. Try the open ideas for it at once, one change in each (`orchestrate`, **When the parts are ideas to try**), with a keep rule and a stop rule fixed before the run.
 4. Judge it on data the change was not tuned on. Keep it, or drop it and log why. A result that misses its keep rule is not kept, however close, and the rule does not move
    afterwards.
 5. Plan the next round from what was learned.

@@ -32,6 +32,8 @@ readme = (ROOT / "README.md").read_text(encoding="utf-8")
 typed = {d.parent.name for d in ROOT.glob("skills/*/SKILL.md") if re.search(r"^disable-model-invocation: *true", d.read_text(encoding="utf-8").split("---")[1], re.M)}
 listed = set(re.findall(r"`/([\w-]+)`", readme.split("start only when you type them:")[1].split("\n")[0]))
 bad += [f"README.md: typed-only skills are {sorted(typed)}, the list says {sorted(listed)}"] if typed != listed else []
+codex = {f.parents[1].name for f in ROOT.glob("skills/*/agents/openai.yaml") if "allow_implicit_invocation: false" in f.read_text(encoding="utf-8")}
+bad += [f"agents/openai.yaml: Codex treats {sorted(codex)} as typed-only, Claude {sorted(typed)}"] if typed != codex else []
 bad += [f"README.md: the skill {d.parent.name} is not in the list" for d in ROOT.glob("skills/*/SKILL.md") if f"| [`/{d.parent.name}`](skills/{d.parent.name}/SKILL.md) |" not in readme]
 part = readme.split("## Workflows")[1].split("\n### ")[0]
 guide = (ROOT / "docs/project-instructions.md").read_text(encoding="utf-8")

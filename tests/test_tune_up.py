@@ -36,7 +36,10 @@ with tempfile.TemporaryDirectory() as tmp:
         (skill / "scripts").mkdir(parents=True)
         (skill / "SKILL.md").write_text(f"---\nname: {name}\ndescription: Formats a table. Use for tables.\n---\n{text}\n", encoding="utf-8")
         (skill / "scripts/run.py").write_text(script, encoding="utf-8")
-        found = json.loads(subprocess.run(["uv", "run", HERE / "scan/scan_skill.py", skill], capture_output=True, text=True, encoding="utf-8").stdout)
+        scan = subprocess.run(["uv", "run", HERE / "scan/scan_skill.py", skill], capture_output=True, text=True, encoding="utf-8")
+        if not scan.stdout:
+            sys.exit(f"cannot test here: uv did not run the scanner, run this outside the sandbox\n{scan.stderr[:300]}")
+        found = json.loads(scan.stdout)
         assert bool(found["findings"]) == bad, (name, found["findings"])
 
 assert rules_test.variants("A. B. ", {"b": "B. "}) == {"all rules": "A. B. ", "without b": "A. "}

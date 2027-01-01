@@ -8,7 +8,7 @@ case "${2:-} ${3:-}" in
   "build " | "done " | "stopped " | "checks pass" | "checks fail" | "review pass" | "review fail") ;;
   *) sed -n '3,5p' "$0"; echo "not noted: $*"; exit 0 ;;
 esac
-session=$(printf %s "${CLAUDE_CODE_SESSION_ID:-}" | tr -cd 'A-Za-z0-9-')
+session=$(printf %s "${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-}}" | tr -cd 'A-Za-z0-9-')
 [ -n "$session" ] || { echo "not noted: no session id"; exit 0; }
 task=$(printf %s "$1" | tr '\n\r\t' '   ' | tr -d '\000-\037' | sed 's/[\\"]//g')
 dir="$HOME/.candy-skills/tasks"

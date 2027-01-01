@@ -1,11 +1,12 @@
 """ready.sh on a small made-up repository, without network: python tests/test_ready.py"""
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+from shell import find_bash
+
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/orchestrate/ready.sh"
-BASH = shutil.which("bash")
+BASH = find_bash()
 
 
 def run(*args, cwd):

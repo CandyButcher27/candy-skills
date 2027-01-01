@@ -8,7 +8,7 @@ Each `workflow-*` skill has its own stages, checks and mistakes. How to run one,
    most five lines which stages come and which past mistakes matter most here.
 2. Copy the stages into the project's `docs/tasks.md` as a checklist, with the clock time of each fixed check. A stage you skip gets its reason in one
    line there. Skipping silently is how earlier runs lost most of their time.
-3. At each stage open the skill it names and follow it. `good-night` and other skills that only the user can type: ask for it, or read its file.
+3. Before the first stage that builds, do `../kickoff/first-principles.md`. Its lines stay at the top of `docs/tasks.md`. At each stage open the skill it names and follow it. `good-night` and other skills that only the user can type: ask for it, or read its file.
 4. Look at the checklist whenever a stage ends and at each fixed check. When something goes wrong twice, stop and run `../fix-bug/SKILL.md` on the cause.
 5. Write a surprise down when it happens, one line in `docs/lessons.md` of the project: what happened, what it cost, what would have prevented it.
 

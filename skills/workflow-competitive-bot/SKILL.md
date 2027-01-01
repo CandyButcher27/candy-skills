@@ -12,7 +12,7 @@ in which most of the time went into changes too small to measure, while the larg
 
 | | Stage | Skill | What this kind needs beyond it |
 |---|---|---|---|
-| 1 | Rules | `../kickoff/SKILL.md`, step 1 | Official page only: scoring, deadline with time zone, uploads allowed, what a new upload does to the rating, how the active version is chosen, time and size limits, AI and team policy, who may enter. The user makes the account and signs in |
+| 1 | Rules | `../kickoff/SKILL.md`, step 1 | Official page only: scoring, deadline with time zone, uploads allowed, what a new upload does to the rating, how the active version is chosen, time and size limits, AI and team policy, who may enter. The user makes the account and signs in. Then `../kickoff/first-principles.md`: what wins points here, and what is only habit |
 | 2 | Something valid live | - | The simplest legal entry goes up first. It proves the path from build to score and starts the flow of real results |
 | 3 | Data | `../scrappy/SKILL.md` | Save every log from the first minute, with an alarm when nothing new arrives. The same evening, read **all** fields: scores, moves, thinking time, sizes. The best rivals show their method there. Look for past winners and papers |
 | 4 | What is exactly known | - | List the decisions whose result can be computed from the logs. Learn those before anything else |
@@ -29,7 +29,7 @@ Put these as clock times into the checklist at the start:
 
 - **First evening:** stages 1 to 5 done and the attacker running. If not, no tuning yet.
 - **At one third and two thirds of the time:** two fresh reviewers without your history ("what is the largest thing we have not tried?"), the attacker's winnings (falling, or change the core), and
-  the question: *did anything since the last check beat the live version by more than its margin?* Twice no means: stop tuning, change the core.
+  the question: *did anything since the last check beat the live version by more than its margin?* Twice no means: stop tuning, do the first-principles steps again, change the core.
 - **Every upload:** write down the expected gain first and compare it with the real one later. Can the ladder show it? If not, it needs the bench, or a larger change. Every switch makes the rating uncertain again for
   many games, so few uploads beat many.
 - **Before the last hour:** the last upload is done, the active version is confirmed on the site, all logs are saved.

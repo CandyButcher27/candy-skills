@@ -1,6 +1,6 @@
 ---
 name: kickoff
-description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach". Also for a larger feature in an existing project. Not for a task whose shape is already settled. A contest that scores a program goes to workflow-competitive-bot.
+description: Turn an idea into an agreed spec before anything is built. Finds out who it is for and why, thinks the problem through from first principles, researches similar projects, asks questions in rounds, recommends an architecture sized to the project, then writes the spec and task list that /orchestrate builds from. Use when the user says "/kickoff" or "/kickoff deep" (a long, thorough interview), describes a new project or a hackathon, client or startup idea, or asks "how should I build X", "let's design this", "brainstorm this with me", "what's the right approach", "think from first principles". Also for a larger feature in an existing project. Not for a task whose shape is already settled. A contest that scores a program goes to workflow-competitive-bot.
 ---
 
 # Kickoff
@@ -11,7 +11,7 @@ decide, and you build nothing before they say yes.
 ## Pick the size first, and say it
 
 - **New project:** all six steps.
-- **Feature in an existing project:** read the code, `CLAUDE.md` and the memory first. Then steps 3 to 5 only: one or two rounds of
+- **Feature in an existing project:** read the code, `CLAUDE.md` and the memory first. Ask the one question that `first-principles.md` has for a new requirement. Then steps 3 to 5 only: one or two rounds of
   questions, and after the answers a short design in chat. No web research and no hosting questions unless the feature needs them. If the design goes
   against a recorded decision, say so.
 - **Can it be done at all?** Find out in the cheapest way and answer. Code written for this is thrown away.
@@ -48,6 +48,11 @@ long a score needs to settle, and when the last safe one is. Ask as the first qu
 we already have?** Results on disk that answer a question for certain come before models, guesses and new experiments. A contest that
 scores a program has its own workflow: `../workflow-competitive-bot/SKILL.md`.
 
+## First principles (new projects, and any design that is stuck)
+
+With the first answers in hand, and before any research, follow `first-principles.md`: the job as an outcome, what the result turns on, what is really
+fixed, and the belief that would sink the design. Show the lines to the user together with the next questions. They go into the spec.
+
 ## 2. Research (new projects)
 
 Give `scout` one task, after round one, so that it knows the audience and the limits. Ask for at most 10 findings, each with its link:
@@ -79,7 +84,7 @@ link that was opened. If the search fails, say so and go on.
 
 ## 4. Architecture
 
-Give 2 or 3 options in a few lines each, then one recommendation and what would change your mind. Size it to the project:
+Every part must point to a line of the first-principles step. Give 2 or 3 options in a few lines each, then one recommendation and what would change your mind. Size it to the project:
 
 - **Hackathon, college or personal:** one app, one database, free hosting. Test the path shown in the demo. Prepare a fallback for anything
   live that could fail on stage.
@@ -103,7 +108,7 @@ automatic security checks that its GitHub repository gets, the assumptions, and 
 
 Write these files in the project:
 
-- `docs/spec.md`: intent, users, features with a check for each, data model with field types, interfaces between the parts (routes, functions,
+- `docs/spec.md`: intent, the first-principles lines, users, features with a check for each, data model with field types, interfaces between the parts (routes, functions,
   formats), the screens and their look, hosting, tests, decisions with their reason, assumptions, and what is out of scope. An agent that never saw this
   conversation must be able to build from it.
 - `docs/tasks.md`: one entry per task, in build order (example below).

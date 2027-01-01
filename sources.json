@@ -2,6 +2,7 @@
   "note": "Where parts of this plugin come from. tune-up compares sha with the newest commit on that path and reports what moved.",
   "sources": [
     {"repo": "cursor/plugins", "path": "pstack", "sha": "aa9d1dfec8a1", "license": "MIT", "used_in": "check, interrogate, blast-radius, fix-bug, prove, verify-app, no-comments, tune-up"},
+    {"repo": "danielmiessler/LifeOS", "path": "LifeOS/install/skills/FirstPrinciples", "sha": "8eccb301b70e", "license": "MIT", "used_in": "kickoff/first-principles.md"},
     {"repo": "mattpocock/skills", "path": "skills", "sha": "a4351dd7ce7a", "license": "MIT", "used_in": "tune-up, mimi/PROJECT_RULES.md"},
     {"repo": "cloudflare/security-audit-skill", "path": ".", "sha": "ff8913ca9000", "license": "MIT", "used_in": "security-audit"},
     {"repo": "vercel-labs/web-interface-guidelines", "path": "command.md", "sha": "4ecfb9fb8d1d", "license": "MIT", "used_in": "frontend/review.md"},

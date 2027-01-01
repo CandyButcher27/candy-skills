@@ -26,7 +26,7 @@ You need Claude Code, Git and Python 3.11 or newer. The rest is optional and eac
 
 ## Skills
 
-A skill does one job. There are 24. Type its name, or describe the job and Claude picks one. Six start only when you type them: `/good-night`, `/tune-up`, `/interrogate`, `/blast-radius`, `/prove` and `/no-comments`.
+A skill does one job. There are 24. Type its name, or describe the job and Claude picks one. Five start only when you type them: `/good-night`, `/interrogate`, `/blast-radius`, `/prove` and `/no-comments`.
 
 | For | Type | What it does |
 |---|---|---|
@@ -111,7 +111,7 @@ proofs/2_pagination.py   BUG: page sizes are [1, 1], expected [2, 1]
 
 The best public workflows assume a company's token budget. These skills keep the method and change the size: six different models instead of a hundred copies of one. A low-risk change gets no extra reviewer, a normal one gets one, a large and risky one three, a release six.
 
-The six skills that start only when typed add nothing to the context until then.
+The five skills that start only when typed add nothing to the context until then.
 
 ## In a Claude project or the cloud
 

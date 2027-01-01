@@ -94,6 +94,11 @@ Every part must point to a line of the first-principles step. Give 2 or 3 option
 
 **One real call before the plan depends on it.** For each outside service, package or model that the design needs: open its current documentation, take the current version, and make one real call that does what the plan needs, in a scratch folder. Memory about tools is often old: a package that "is not maintained" had a release last week. Look at what comes back, not only at "200". Write the result in the spec: version, date, the call, what surprised you. No key yet: say what the user must create and mark the service `(not tried)`; its call becomes the first task. Never sign up for anything yourself, and ask before a call that costs money.
 
+**Play the busiest period through.** Only when the project has load numbers, a time limit or a shared limit such as a quota. Before you show the design, write a small script in a scratch folder that
+runs the whole busy period against it, once as expected and once with the worst failure in the middle (a service is down, everyone retries). Take times and limits from the real call or
+the documentation, and mark the rest as guessed. Change the design until it holds, and run it again. Show in three lines: what broke first, what you changed, and the guessed number the result
+depends on most. A few people on one database need no script: say so in half a line.
+
 For hosting, database and login, name the product, its monthly cost at the expected size and its limit. Look prices up, do not recall them.
 
 ## 5. Approval
